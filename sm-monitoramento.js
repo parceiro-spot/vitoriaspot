@@ -50,16 +50,22 @@
   function copyButton(value,label){return value&&value!=='—'?`<button class="sm-copy" type="button" data-copy="${esc(value)}" title="Copiar ${label}">⧉</button>`:'';}
   function driverCard(d, isNoTracker=false){
     const c=getCheck(d.id), status=c.fez&&c.rodou?'Feito':c.fez?'Monitorado':'Pendente';
+    const normalizedPlate=clean(d.placa).toUpperCase().replace(/[^A-Z0-9]/g,'');
+    const allDrivers=[...drivers,...noTrackerSeed];
+    const samePlate=normalizedPlate&&normalizedPlate!=='NA'&&normalizedPlate!=='N/A' ? allDrivers.filter(x=>clean(x.placa).toUpperCase().replace(/[^A-Z0-9]/g,'')===normalizedPlate) : [d];
+    const platePosition=Math.max(1,samePlate.findIndex(x=>x.id===d.id)+1);
+    const plateCount=normalizedPlate&&normalizedPlate!=='NA'&&normalizedPlate!=='N/A'?samePlate.length:1;
+    const plateBadge='<span class="sm-plate-count">'+platePosition+'/'+plateCount+'</span>';
     return `<article class="sm-driver-card ${isNoTracker?'sm-no-tracker':''}" data-driver-id="${esc(d.id)}">
       <div class="sm-driver-head"><div><span class="sm-route-label">${esc(routeOf(d))}</span><h3>${esc(d.nome)}</h3></div><span class="sm-status sm-status-${status.toLowerCase()}" data-status>${status}</span></div>
-      <div class="sm-meta-grid"><div><small>BASE</small><strong>${esc(d.base||'—')}</strong></div><div><small>PLACA</small><strong>${esc(d.placa||'—')} ${copyButton(d.placa,'placa')}</strong></div><div><small>CNH</small><strong>${esc(d.cnh||'—')} ${copyButton(d.cnh,'CNH')}</strong></div><div><small>TELEFONE</small><strong>${esc(formatPhone(d.telefone))} ${copyButton(d.telefone,'telefone')}</strong></div></div>
+      <div class="sm-meta-grid"><div><small>BASE</small><strong>${esc(d.base||'—')}</strong></div><div><small>PLACA</small><strong>${esc(d.placa||'—')} ${plateBadge} ${copyButton(d.placa,'placa')}</strong></div><div><small>CNH</small><strong>${esc(d.cnh||'—')} ${copyButton(d.cnh,'CNH')}</strong></div><div><small>TELEFONE</small><strong>${esc(formatPhone(d.telefone))} ${copyButton(d.telefone,'telefone')}</strong></div></div>
       <div class="sm-checklist"><div class="sm-check-title"><strong>Checklist de ${selectedDate.split('-').reverse().join('/')}</strong><span>dois horários</span></div><label><input type="checkbox" data-check="fez" ${c.fez?'checked':''}> Fez o monitoramento</label><label><input type="checkbox" data-check="rodou" ${c.rodou?'checked':''}> Rodou no dia</label><div class="sm-times"><label>Horário 1<input type="time" data-check="h1" value="${esc(c.h1)}"></label><label>Horário 2<input type="time" data-check="h2" value="${esc(c.h2)}"></label></div></div>
     </article>`;
   }
   function render(){
     const tab=$('#sm-monitoramento'); if(!tab)return;
     const active=drivers.filter(d=>d.status==='Cadastrado'), missing=[...noTrackerSeed,...extra.filter(d=>d.status==='Sem rastreamento')];
-    const list=activeTab==='cadastrados'?active:missing, visible=list.filter(matches);
+    const list=activeTab==='cadastrados'?active:activeTab==='sem'?missing:active, visible=list.filter(matches);
     const allRoutes=routes(list);
     $('#sm-route-filter').innerHTML='<option value="todas">Todas as rotas</option>'+allRoutes.map(r=>`<option value="${esc(r)}" ${routeFilter===r?'selected':''}>${esc(r)}</option>`).join('');
     $('#sm-date').value=selectedDate; $('#sm-search').value=query;
@@ -77,6 +83,7 @@
     $('#sm-date').addEventListener('change',e=>{selectedDate=e.target.value||today();render();});
     $('#sm-reset').addEventListener('click',()=>{query='';routeFilter='todas';selectedDate=today();render();});
     $('#sm-add-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const d={id:'extra-'+Date.now(),base:f.get('base'),placa:f.get('placa'),carreta:'—',nome:f.get('nome'),cnh:f.get('cnh'),telefone:f.get('telefone'),origem:f.get('origem'),destino:f.get('destino'),status:'Sem rastreamento',frota:'—'};extra.push(d);drivers=[...initialDrivers,...extra];e.currentTarget.reset();activeTab='sem';render();});
+    $('#sm-add-driver-btn').addEventListener('click',()=>{document.querySelector('.sm-add-card')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('#sm-add-form input[name=nome]')?.focus();});
     $('#sm-drivers-list').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy);});
     $('#sm-drivers-list').addEventListener('change',e=>{const card=e.target.closest('[data-driver-id]');if(!card||!e.target.matches('[data-check]'))return;const id=card.dataset.driverId;const c=getCheck(id);c[e.target.dataset.check]=e.target.type==='checkbox'?e.target.checked:e.target.value;checks[checkKey(id)]=c;save();render();});
   }
