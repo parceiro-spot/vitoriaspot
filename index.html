@@ -65,6 +65,7 @@
         <button class="menu-btn" onclick="openSection('info')">📋 INFOS ADICIONAIS</button>
         <button class="menu-btn" onclick="openSection('pnr')">📝 PNR</button>
         <button class="menu-btn" onclick="openSection('reunioes')">📅 REUNIÕES</button>
+        <button class="menu-btn sm-menu-btn" onclick="openSection('sm-monitoramento')">📡 SM MONITORAMENTO</button>
       </nav>
     </div>
   </div>
@@ -889,6 +890,19 @@ Estimativa do Prejuízo: VALOR DO SINISTRO.</p>
     </div>
   </div>
 
+  <!-- SEÇÃO SM MONITORAMENTO -->
+  <div id="sm-monitoramento" class="section hidden">
+    <div class="section-header sm-section-header">
+      <div><span class="sm-eyebrow">CONTROLE OPERACIONAL</span><h2>📡 SM MONITORAMENTO</h2><p id="sm-subtitle">Motoristas vinculados ao SM, agrupados por rota.</p></div>
+      <div class="sm-date-control"><label for="sm-date">Data do monitoramento</label><input id="sm-date" type="date"></div>
+    </div>
+    <div class="sm-dashboard"><div class="sm-stat"><span id="sm-total">0</span><small>MOTORISTAS CADASTRADOS</small></div><div class="sm-stat sm-stat-warning"><span id="sm-missing">0</span><small>SEM RASTREAMENTO</small></div><div class="sm-stat sm-stat-success"><span id="sm-done">0</span><small>CHECKLIST COMPLETO</small></div><div class="sm-stat sm-stat-muted"><span id="sm-pending">0</span><small>PENDENTES HOJE</small></div></div>
+    <div class="sm-tabs" role="tablist"><button class="sm-tab-btn active" data-sm-tab="cadastrados">Motoristas Cadastrados</button><button class="sm-tab-btn" data-sm-tab="sem">Sem rastreamento</button><button class="sm-tab-btn" data-sm-tab="checklist">CHECKLIST</button></div>
+    <div class="sm-toolbar"><label class="sm-search"><span>⌕</span><input id="sm-search" type="search" placeholder="Buscar nome, base, placa ou telefone"></label><label class="sm-filter"><span>ROTA</span><select id="sm-route-filter"><option value="todas">Todas as rotas</option></select></label><button id="sm-reset" type="button" class="editor-btn">Limpar filtros</button></div>
+    <div id="sm-drivers-list" class="sm-drivers-list"></div>
+    <div class="sm-add-card"><div><span class="sm-eyebrow">CADASTRO RÁPIDO</span><h3>Adicionar motorista sem rastreamento</h3><p>Preencha os dados de quem ainda não fez o rastreamento. Ele ficará salvo nesta aba neste navegador.</p></div><form id="sm-add-form" class="sm-add-form"><input name="nome" required placeholder="Nome completo"><input name="base" required placeholder="Base (ex.: ERJ11)"><input name="placa" placeholder="Placa"><input name="cnh" placeholder="CNH"><input name="telefone" placeholder="Telefone"><input name="origem" placeholder="Origem da rota"><input name="destino" placeholder="Destino da rota"><button class="editor-btn primary" type="submit">+ Adicionar à lista</button></form></div>
+  </div>
+
   <!-- TOAST DE CÓPIA -->
   <div id="toast" class="hidden">📋 Texto copiado!</div>
 
@@ -905,5 +919,6 @@ Estimativa do Prejuízo: VALOR DO SINISTRO.</p>
   <script src="vehicle-art.js"></script>
   <script src="mascote.js"></script>
   <script src="sinistro-registro.js"></script>
+  <script src="sm-monitoramento.js"></script>
 </body>
 </html>
