@@ -31,7 +31,7 @@
     {id:'cad-10',base:'ERJ11',placa:'TUD5H35',carreta:'—',nome:'ISAIAS DE OLIVEIRA AUGUSTO',cnh:'5327621204',telefone:'+55 21 97220-4019',origem:'SRJ1 - Cordovil',destino:'ERJ11 - Niteroi',status:'Cadastrado',frota:'Própria'},
     {id:'cad-11',base:'ERJ11',placa:'KQS8A49',carreta:'N/A',nome:'WALLAN MARCHON BORGES',cnh:'3572501560',telefone:'',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'}
   ];
-  const noTrackerSeed = [{id:'sem-1',base:'ERJ11',placa:'LLM2J20',carreta:'—',nome:'LEANDRO DE SOUZA FELIX',cnh:'5959388874',telefone:'21996326362',origem:'ERJ11 Cordovil',destino:'ERJ6 Niteroi',status:'Sem rastreamento',frota:'—'}];
+  let noTrackerSeed = [{id:'sem-1',base:'ERJ11',placa:'LLM2J20',carreta:'—',nome:'LEANDRO DE SOUZA FELIX',cnh:'5959388874',telefone:'21996326362',origem:'ERJ11 Cordovil',destino:'ERJ6 Niteroi',status:'Sem rastreamento',frota:'—'}];
   let extra = load(STORAGE, []);
   let drivers = [...initialDrivers, ...extra];
   let activeTab = 'cadastrados';
@@ -39,6 +39,7 @@
   let query = '';
   let routeFilter = 'todas';
   let checks = load(CHECK_KEY, {});
+  let importedBase = null;
 
   function load(key, fallback){ try { const x=JSON.parse(localStorage.getItem(key)); return x ?? fallback; } catch(e){ return fallback; } }
   function save(){ localStorage.setItem(STORAGE, JSON.stringify(extra)); localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); }
@@ -76,17 +77,46 @@
     $$('.sm-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.smTab===activeTab));
     $('#sm-subtitle').textContent=activeTab==='cadastrados'?'Motoristas vinculados ao SM, agrupados por rota.':activeTab==='sem'?'Motoristas que precisam ser cadastrados no rastreamento.':'Marque fez ou não fez, se rodou no dia e registre os dois horários.';
   }
+  function normalizeHeader(v){ return clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
+  function fromImportedRow(row, index, status){
+    const pick=(...names)=>{for(const n of names){const key=normalizeHeader(n);const found=Object.keys(row).find(k=>normalizeHeader(k)===key);if(found&&row[found]!=null&&clean(row[found]))return clean(row[found]);}return '';};
+    const nome=pick('Nome completo do motorista','Nome do motorista','Motorista'); if(!nome||nome.toLowerCase().includes('preencher')) return null;
+    return {id:`import-${status}-${index}-${Date.now()}`,base:pick('Base'),placa:pick('Placa Cavalo','Placa'),carreta:pick('Placa Carreta')||'—',nome,cnh:pick('Número da CNH','CNH'),telefone:pick('Telefone do motorista','Telefone'),origem:pick('Origem da viagem','Origem'),destino:pick('Destino da viagem','Destino'),status,frota:pick('Frota'),observacoes:pick('Observações / status')};
+  }
+  async function importSpreadsheet(file){
+    if(!file) return;
+    if(!window.ExcelJS){alert('A biblioteca de planilhas ainda está carregando. Tente novamente em alguns segundos.');return;}
+    const workbook=new ExcelJS.Workbook();
+    try{
+      const buffer=await file.arrayBuffer(); await workbook.xlsx.load(buffer);
+      const active=[], missing=[];
+      workbook.eachSheet((sheet, sheetIndex)=>{
+        const rows=[]; let headerRow=0;
+        sheet.eachRow({includeEmpty:false},(row,rowNumber)=>{const values=row.values.slice(1).map(v=>v?.text||v?.result||v); if(!headerRow && values.some(v=>normalizeHeader(v)==='base') && values.some(v=>{const h=normalizeHeader(v);return h.includes('nomecompletodomotorista')||h.includes('nomedomotorista')||(h.includes('nome')&&h.includes('motorista'));})){headerRow=rowNumber; rows.header=values;} else if(headerRow && rowNumber>headerRow) rows.push(values);});
+        if(!headerRow) return;
+        const h=rows.header; const isMissing=/sem|rastreador/i.test(sheet.name)||sheetIndex>1;
+        rows.forEach((values,i)=>{const obj={};h.forEach((key,j)=>{obj[key]=values[j]});const d=fromImportedRow(obj,i,isMissing?'Sem rastreamento':'Cadastrado');if(d)(isMissing?missing:active).push(d);});
+      });
+      if(!active.length&&!missing.length){alert('Não encontrei dados preenchidos. Verifique se a planilha tem os cabeçalhos na linha 4.');return;}
+      importedBase=active; drivers=[...importedBase,...extra]; noTrackerSeed=missing; activeTab='cadastrados'; query=''; routeFilter='todas'; render();
+      localStorage.setItem('spot_sm_imported_v1',JSON.stringify({active:importedBase,missing:noTrackerSeed}));
+      alert(`Planilha importada: ${active.length} cadastrados e ${missing.length} sem rastreamento.`);
+    }catch(error){console.error(error);alert('Não foi possível ler a planilha. Confirme se o arquivo é XLSX válido.');}
+  }
+  function restoreImported(){ const saved=load('spot_sm_imported_v1',null); if(saved?.active?.length){importedBase=saved.active;drivers=[...importedBase,...extra];noTrackerSeed=saved.missing||[];} }
   function bind(){
     $$('.sm-tab-btn').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.smTab;routeFilter='todas';render();}));
     $('#sm-search').addEventListener('input',e=>{query=e.target.value;render();});
     $('#sm-route-filter').addEventListener('change',e=>{routeFilter=e.target.value;render();});
     $('#sm-date').addEventListener('change',e=>{selectedDate=e.target.value||today();render();});
     $('#sm-reset').addEventListener('click',()=>{query='';routeFilter='todas';selectedDate=today();render();});
+    $('#sm-import-file').addEventListener('change',e=>importSpreadsheet(e.target.files[0]));
+    $('#sm-monitoramento-btn')?.addEventListener('click',()=>{if(typeof openSection==='function')openSection('sm-monitoramento');});
     $('#sm-add-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const d={id:'extra-'+Date.now(),base:f.get('base'),placa:f.get('placa'),carreta:'—',nome:f.get('nome'),cnh:f.get('cnh'),telefone:f.get('telefone'),origem:f.get('origem'),destino:f.get('destino'),status:'Sem rastreamento',frota:'—'};extra.push(d);drivers=[...initialDrivers,...extra];e.currentTarget.reset();activeTab='sem';render();});
     $('#sm-add-driver-btn').addEventListener('click',()=>{document.querySelector('.sm-add-card')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('#sm-add-form input[name=nome]')?.focus();});
     $('#sm-drivers-list').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy);});
     $('#sm-drivers-list').addEventListener('change',e=>{const card=e.target.closest('[data-driver-id]');if(!card||!e.target.matches('[data-check]'))return;const id=card.dataset.driverId;const c=getCheck(id);c[e.target.dataset.check]=e.target.type==='checkbox'?e.target.checked:e.target.value;checks[checkKey(id)]=c;save();render();});
   }
-  function start(){if(!$('#sm-monitoramento'))return;bind();render();}
+  function start(){if(!$('#sm-monitoramento'))return;restoreImported();bind();render();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
