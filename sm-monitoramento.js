@@ -1,5 +1,12 @@
 /* SM MONITORAMENTO — dados da planilha + checklist diário persistente */
 (function initSMMonitoramento(){
+  window.showSMMonitoramento=function(){
+    document.querySelectorAll('.section').forEach(section=>section.classList.add('hidden'));
+    document.getElementById('menu-overlay')?.classList.add('hidden');
+    document.getElementById('sm-monitoramento')?.classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+    if(window.Game?.pause) window.Game.pause();
+  };
   const STORAGE = 'spot_sm_monitoramento_v1';
   const CHECK_KEY = 'spot_sm_checklist_v1';
   const $ = (s, root=document) => root.querySelector(s);
