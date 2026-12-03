@@ -747,3 +747,12 @@ body {
 .sm-manual-driver-fields input:focus{outline:0;border-color:#d99a23;box-shadow:0 0 0 3px rgba(217,154,35,.12)}
 .sm-manual-help{display:block;margin-top:5px;color:#8a978d;font-size:8px;line-height:1.35}
 @media(max-width:620px){.sm-manual-driver-fields{grid-template-columns:1fr}}
+
+
+/* Ações de limpeza da programação */
+.sm-route-card-actions{display:flex;align-items:center;gap:6px;align-self:center}
+.sm-delete-route{display:grid;place-items:center;width:30px;height:30px;border:1px solid #f0c8c2;border-radius:7px;background:#fff8f7;color:#c94b40;font-size:14px;cursor:pointer;transition:.16s}
+.sm-delete-route:hover{background:#c94b40;color:#fff;border-color:#c94b40;transform:translateY(-1px)}
+.sm-clear-all{border-color:#e5b5af!important;background:#fff8f7!important;color:#b83d34!important;font-weight:900!important;letter-spacing:.2px}
+.sm-clear-all:hover{background:#c94b40!important;border-color:#c94b40!important;color:#fff!important}
+@media(max-width:620px){.sm-route-card-actions{align-self:start}.sm-clear-all{width:100%}}
