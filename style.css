@@ -952,3 +952,12 @@ body {
 .sm-schedule-box .sm-form-driver{overflow:hidden}
 .sm-schedule-box .sm-form-driver>span{min-width:0}
 .sm-schedule-box .sm-form-sm-toggle{min-width:194px}
+
+
+/* Campo de lembrete exibido ao escolher SM PENDENTE */
+.sm-form-sm-toggle{display:flex;flex-direction:column;align-items:stretch;gap:5px;min-width:194px}
+.sm-form-sm-choice{display:flex;gap:6px;justify-content:flex-end}
+.sm-form-sm-time{display:flex!important;align-items:center;justify-content:flex-end;gap:5px;color:#9a641c;font-size:8px;font-weight:800;white-space:nowrap}
+.sm-form-sm-time[hidden]{display:none!important}
+.sm-form-sm-time input{width:78px;height:27px;border:1px solid #e3bc66;border-radius:6px;background:#fffaf0;color:#76501c;padding:0 5px;font:800 10px Montserrat}
+@media(max-width:700px){.sm-form-sm-toggle{min-width:0}.sm-form-sm-choice{justify-content:flex-start}.sm-form-sm-time{justify-content:flex-start}}
