@@ -961,3 +961,12 @@ body {
 .sm-form-sm-time[hidden]{display:none!important}
 .sm-form-sm-time input{width:78px;height:27px;border:1px solid #e3bc66;border-radius:6px;background:#fffaf0;color:#76501c;padding:0 5px;font:800 10px Montserrat}
 @media(max-width:700px){.sm-form-sm-toggle{min-width:0}.sm-form-sm-choice{justify-content:flex-start}.sm-form-sm-time{justify-content:flex-start}}
+
+
+/* Organização das programações por arrastar e soltar */
+[data-drag-route]{cursor:grab}
+[data-drag-route]:active{cursor:grabbing}
+.sm-route-dragging{opacity:.48;transform:scale(.995)}
+.sm-route-drop-target{outline:3px dashed #8bc53f;outline-offset:3px;background:#f4faef!important}
+.sm-route-card[draggable="true"]:before{content:'↕  arraste para organizar';display:block;padding:5px 12px;background:#f7fbf5;color:#6b9460;font:800 8px Montserrat;letter-spacing:.2px;text-align:right}
+@media(max-width:700px){.sm-route-card[draggable="true"]:before{font-size:7px}}
