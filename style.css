@@ -944,3 +944,11 @@ body {
   .sm-schedule-box .sm-form-drivers{grid-template-columns:1fr}
   .sm-schedule-box .sm-form-driver{grid-template-columns:28px minmax(0,1fr) auto}
 }
+
+
+/* Correção final do modal: sem barra horizontal e com status sempre visível */
+.sm-schedule-box .sm-driver-picker{overflow-x:hidden}
+.sm-schedule-box .sm-form-drivers{width:100%;overflow-x:hidden;grid-auto-columns:minmax(0,1fr)}
+.sm-schedule-box .sm-form-driver{overflow:hidden}
+.sm-schedule-box .sm-form-driver>span{min-width:0}
+.sm-schedule-box .sm-form-sm-toggle{min-width:194px}
