@@ -795,3 +795,15 @@ body {
 .sm-plate-search input{height:30px;border:1px solid #dce7db;border-radius:7px;padding:0 9px;background:#fff;color:#34483a;font:500 10px Montserrat}
 .sm-plate-search input:focus{outline:0;border-color:#8bc53f;box-shadow:0 0 0 3px rgba(139,197,63,.12)}
 .sm-form-plate[hidden]{display:none!important}
+
+
+/* Painel interno do Programar rota: motoristas e placas sem sobreposição */
+.sm-schedule-box .sm-form{grid-auto-rows:max-content;align-items:start}
+.sm-schedule-box .sm-driver-picker{max-height:390px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#b9d5b0 #eef5ec}
+.sm-schedule-box .sm-driver-picker::-webkit-scrollbar{width:8px}
+.sm-schedule-box .sm-driver-picker::-webkit-scrollbar-track{background:#eef5ec;border-radius:8px}
+.sm-schedule-box .sm-driver-picker::-webkit-scrollbar-thumb{background:#b9d5b0;border-radius:8px}
+.sm-schedule-box .sm-plate-picker{position:relative;z-index:1}
+.sm-schedule-box .sm-registration-form{position:relative;z-index:2;min-height:58px}
+.sm-schedule-box .sm-form-actions{position:sticky;z-index:5}
+@media(max-width:700px){.sm-schedule-box .sm-driver-picker{max-height:300px}.sm-schedule-box .sm-form-drivers{max-height:150px}.sm-schedule-box .sm-form-plates{max-height:90px}}
