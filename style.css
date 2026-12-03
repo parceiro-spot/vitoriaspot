@@ -887,3 +887,9 @@ body {
 .sm-bases-box .sm-base-drivers::-webkit-scrollbar-thumb{background:#a9c98f;border-radius:6px}
 .sm-bases-box .sm-drop-hint{flex:0 0 auto}
 @media(max-width:620px){.sm-bases-box .sm-base-group{height:300px}}
+/* Status individual do SM na programação da rota */
+.sm-form-driver{position:relative;align-items:flex-start!important}
+.sm-driver-status{margin-left:auto;max-width:112px;height:25px;border:1px solid #cfe3c8;border-radius:6px;background:#f7fbf5;color:#416326;font:800 8px Montserrat,sans-serif;padding:0 4px;cursor:pointer}
+.sm-driver-status:focus{outline:2px solid rgba(139,197,63,.3);border-color:#78a965}
+.sm-driver-status option[value="desativado"]{color:#b33d3d}
+@media(max-width:620px){.sm-driver-status{max-width:104px;font-size:7px}}
