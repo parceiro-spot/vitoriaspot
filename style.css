@@ -847,3 +847,6 @@ body {
 .sm-route-color-5{border-left-color:#d26a9a}.sm-route-color-5 .sm-route-card-head{background:#fdf3f8}
 .sm-route-color-6{border-left-color:#6b9d59}.sm-route-color-6 .sm-route-card-head{background:#f3f9f0}
 .sm-route-color-7{border-left-color:#8d9aab}.sm-route-color-7 .sm-route-card-head{background:#f4f6f8}
+
+.sm-route-name-edit{border:1px solid #d8e6d4;border-radius:6px;background:#f7fbf5;color:#5a8b4e;padding:5px 6px;font:700 8px Montserrat;cursor:pointer;white-space:nowrap}
+.sm-route-name-edit:hover{background:#6da75a;color:#fff;border-color:#6da75a}
