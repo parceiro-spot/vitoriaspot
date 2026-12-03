@@ -780,3 +780,13 @@ body {
 .sm-plate-picker>label input{height:30px;border:1px solid #eadfca;border-radius:7px;padding:0 9px;background:#fff;color:#34483a;font:500 10px Montserrat}
 
 .sm-route-plates{font-size:9px!important;color:#6f8d68!important;margin-top:4px}
+
+
+/* Ações rápidas nos cartões do Review */
+.sm-review-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sm-review-actions{display:flex;gap:5px;flex:0 0 auto}
+.sm-review-edit,.sm-review-delete{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1}
+.sm-review-edit{border:1px solid #d6e5d1;background:#f5faf3;color:#5b8d4e}
+.sm-review-edit:hover{background:#6da75a;color:#fff;border-color:#6da75a}
+.sm-review-delete{border:1px solid #efc8c2;background:#fff8f7;color:#c94b40}
+.sm-review-delete:hover{background:#c94b40;color:#fff;border-color:#c94b40}
