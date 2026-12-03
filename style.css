@@ -824,3 +824,26 @@ body {
 .sm-bases-box .sm-modal-head{flex:0 0 auto}.sm-bases-box .sm-bases-list{flex:1;min-height:0;max-height:none;overflow:auto;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 21px}
 @media(max-width:900px){.sm-route-roster-list{grid-template-columns:1fr}.sm-bases-box .sm-bases-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.sm-bases-box{width:calc(100vw - 20px);height:calc(100vh - 20px)}.sm-bases-box .sm-bases-list{grid-template-columns:1fr;padding:12px}.sm-roster-driver{gap:5px}.sm-view-driver{font-size:7px}}
+
+
+/* Configuração de rota com placa vinculada */
+.sm-route-name-row{grid-template-columns:1fr 1fr 1.2fr!important;align-items:center}
+.sm-route-name-row input[data-route-plates]{border-color:#cfe3c8;background:#f8fcf7}
+.sm-route-name-row input[data-route-plates]::placeholder{color:#86a181}
+.sm-sm-status{display:inline-flex;padding:3px 6px;border-radius:5px;font-size:8px;font-weight:800}
+@media(max-width:620px){.sm-route-name-row{grid-template-columns:1fr!important}.sm-route-name-row input[data-route-plates]{width:100%}}
+
+
+/* Organização visual: rotas fixas acima, rotas vazias abaixo, cada rota com sua cor */
+.sm-route-group-label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 8px;padding:8px 11px;border-left:4px solid #6da75a;border-radius:6px;background:#eef7eb;color:#466b45;font-size:9px;font-weight:900;letter-spacing:.8px}
+.sm-route-group-label small{font-size:9px;color:#829084;font-weight:600;letter-spacing:0}
+.sm-route-group-empty{margin-top:25px;border-left-color:#b6c0b7;background:#f3f5f3;color:#69776c}
+.sm-route-card{border-left-width:5px}
+.sm-route-color-0{border-left-color:#5b8fd1}.sm-route-color-0 .sm-route-card-head{background:#f3f7fd}
+.sm-route-color-1{border-left-color:#d98282}.sm-route-color-1 .sm-route-card-head{background:#fdf5f5}
+.sm-route-color-2{border-left-color:#d39a42}.sm-route-color-2 .sm-route-card-head{background:#fff9ef}
+.sm-route-color-3{border-left-color:#8d75c2}.sm-route-color-3 .sm-route-card-head{background:#f7f4fc}
+.sm-route-color-4{border-left-color:#45a58c}.sm-route-color-4 .sm-route-card-head{background:#f0faf7}
+.sm-route-color-5{border-left-color:#d26a9a}.sm-route-color-5 .sm-route-card-head{background:#fdf3f8}
+.sm-route-color-6{border-left-color:#6b9d59}.sm-route-color-6 .sm-route-card-head{background:#f3f9f0}
+.sm-route-color-7{border-left-color:#8d9aab}.sm-route-color-7 .sm-route-card-head{background:#f4f6f8}
