@@ -790,3 +790,8 @@ body {
 .sm-review-edit:hover{background:#6da75a;color:#fff;border-color:#6da75a}
 .sm-review-delete{border:1px solid #efc8c2;background:#fff8f7;color:#c94b40}
 .sm-review-delete:hover{background:#c94b40;color:#fff;border-color:#c94b40}
+
+.sm-plate-search{display:flex!important;flex-direction:column!important;gap:5px!important;margin:0 0 7px;color:#617064;font-size:9px;font-weight:800}
+.sm-plate-search input{height:30px;border:1px solid #dce7db;border-radius:7px;padding:0 9px;background:#fff;color:#34483a;font:500 10px Montserrat}
+.sm-plate-search input:focus{outline:0;border-color:#8bc53f;box-shadow:0 0 0 3px rgba(139,197,63,.12)}
+.sm-form-plate[hidden]{display:none!important}
