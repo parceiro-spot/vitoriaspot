@@ -906,3 +906,21 @@ body {
 .sm-pending-time input{height:30px!important;width:84px;border:1px solid #e3c77e!important;border-radius:6px;background:#fff!important;padding:0 6px!important;font:700 10px Montserrat!important;color:#6f4e1b!important}
 .sm-review-registration{line-height:1.5;flex-wrap:wrap}.sm-review-registration span{white-space:normal}
 @media(max-width:700px){.sm-driver-row{flex-wrap:wrap}.sm-status-actions{width:100%;justify-content:flex-start;margin-left:37px}.sm-approve{margin-left:37px}.sm-driver-name{flex-basis:calc(100% - 48px)}}
+
+
+/* Status SM clicável dentro de Programar rota */
+.sm-form-sm-toggle{display:flex;align-items:center;gap:4px;margin-left:auto;white-space:nowrap}
+.sm-form-sm-btn{height:27px;border:1px solid #cfe3c8;border-radius:6px;background:#fff;color:#6b806e;padding:0 6px;font:800 8px Montserrat,sans-serif;cursor:pointer;transition:.15s}
+.sm-form-sm-btn:hover{border-color:#8fbd80;background:#f1faee}
+.sm-form-sm-btn.is-selected[data-form-sm-status$="|ativo"]{background:#eaf7ed;border-color:#78b184;color:#28723e;box-shadow:0 0 0 2px rgba(90,160,100,.08)}
+.sm-form-sm-btn.is-selected[data-form-sm-status$="|desativado"]{background:#fff0cf;border-color:#e3bc66;color:#9a641c;box-shadow:0 0 0 2px rgba(226,163,64,.09)}
+@media(max-width:700px){.sm-form-sm-toggle{margin-left:auto}.sm-form-sm-btn{padding:0 5px;font-size:7px}}
+
+/* Tamanho ampliado para leitura e toque no modal Programar rota */
+.sm-schedule-box .sm-form-drivers{gap:9px}
+.sm-schedule-box .sm-form-driver{min-height:58px;padding:10px 11px;gap:9px}
+.sm-schedule-box .sm-form-driver strong{font-size:10px}
+.sm-schedule-box .sm-form-driver small{font-size:8.5px}
+.sm-form-sm-toggle{gap:6px}
+.sm-form-sm-btn{min-width:94px;height:38px;padding:0 9px;border-radius:8px;font-size:10px;letter-spacing:.1px}
+@media(max-width:700px){.sm-schedule-box .sm-form-driver{min-height:60px}.sm-form-sm-btn{min-width:88px;height:36px;padding:0 7px;font-size:9px}}
