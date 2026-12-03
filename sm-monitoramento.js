@@ -1,129 +1,81 @@
-/* SM MONITORAMENTO — dados da planilha + checklist diário persistente */
-(function initSMMonitoramento(){
-  window.showSMMonitoramento=function(){
-    document.querySelectorAll('.section').forEach(section=>section.classList.add('hidden'));
-    document.getElementById('menu-overlay')?.classList.add('hidden');
-    document.getElementById('sm-monitoramento')?.classList.remove('hidden');
-    window.scrollTo({top:0,behavior:'smooth'});
-    if(window.Game?.pause) window.Game.pause();
-  };
-  const STORAGE = 'spot_sm_monitoramento_v1';
-  const CHECK_KEY = 'spot_sm_checklist_v1';
+/* SM MONITORAMENTO — programação diária por rota */
+(function(){
   const $ = (s, root=document) => root.querySelector(s);
-  const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+  const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+  const STORAGE = 'spot_sm_monitoramento_v3';
+  const CHECK_KEY = 'spot_sm_checklist_v3';
   const today = () => new Date().toISOString().slice(0,10);
+  const addDays = (date, amount) => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate()+amount); return d.toISOString().slice(0,10); };
   const clean = v => String(v ?? '').trim();
   const esc = v => clean(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-  const digits = v => clean(v).replace(/\D/g,'');
-  const formatPhone = v => {
-    const d = digits(v); if (!d) return '—';
-    const n = d.startsWith('55') ? d.slice(2) : d;
-    return n.length === 11 ? `(${n.slice(0,2)}) ${n.slice(2,7)}-${n.slice(7)}` : clean(v);
-  };
+  const load = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
+  const save = () => { localStorage.setItem(STORAGE, JSON.stringify({extra, schedules, drivers, routeLabels})); localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); };
   const routePart = v => clean(v).replace(/\s*-\s*/g,' ').replace(/\s+/g,' ');
-  const routeOf = d => {
-    const origin = routePart(d.origem), destination = routePart(d.destino);
-    return origin && destination ? `${origin} x ${destination}` : `Base ${clean(d.base) || 'não informada'} • rota não informada`;
-  };
-  const initialDrivers = [
-    {id:'cad-1',base:'ERJ6',placa:'AWG9D39',carreta:'TPU4H32',nome:'BRUNO DE SOUZA NASCIMENTO',cnh:'2128764194',telefone:'21996326362',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-2',base:'ERJ6',placa:'QQP9B44',carreta:'ACZ4A53',nome:'GILMAR ALVES DE OLIVEIRA',cnh:'452649012',telefone:'21982490749',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-3',base:'ERJ6',placa:'OVF1D46',carreta:'N/A',nome:'ELIAS CARDOSO DE OLIVEIRA',cnh:'50688836',telefone:'21999626436',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-4',base:'ERJ6',placa:'RJA5E41',carreta:'MKT6F52',nome:'JOSE MANOEL RODRIGUES',cnh:'43322946',telefone:'21964915282',origem:'SRJ1 - Cordovil',destino:'ERJ11 - Niteroi',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-5',base:'ERJ11',placa:'KQS8A49',carreta:'N/A',nome:'JANDERSON FREIRE DA SILVA',cnh:'4078248074',telefone:'21992317560',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-6',base:'ERJ6',placa:'LQV9925',carreta:'N/A',nome:'PEDRO PAULO FELIX TEIXEIRA',cnh:'3199152002',telefone:'21999146047',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-7',base:'ERJ6',placa:'FCR3J44',carreta:'UFE0B64',nome:'DIEGO LINHARES DOS SANTOS',cnh:'4273973234',telefone:'21986968786',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'},
-    {id:'cad-8',base:'ERJ8',placa:'TUQ7J04',carreta:'N/A',nome:'DANILO CORREA SANTOS',cnh:'5163385011',telefone:'21 97648-8842',origem:'SRJ2 - Queimados',destino:'ERJ8 - São Cristovão',status:'Cadastrado',frota:'Própria'},
-    {id:'cad-9',base:'ERJ8',placa:'TTA8H85',carreta:'N/A',nome:'ANDERSON BARBOSA RODRIGUES',cnh:'05986961506',telefone:'21 96785-7995',origem:'SRJ2 - Queimados',destino:'ERJ8 - São Cristovão',status:'Cadastrado',frota:'Própria'},
-    {id:'cad-10',base:'ERJ11',placa:'TUD5H35',carreta:'—',nome:'ISAIAS DE OLIVEIRA AUGUSTO',cnh:'5327621204',telefone:'+55 21 97220-4019',origem:'SRJ1 - Cordovil',destino:'ERJ11 - Niteroi',status:'Cadastrado',frota:'Própria'},
-    {id:'cad-11',base:'ERJ11',placa:'KQS8A49',carreta:'N/A',nome:'WALLAN MARCHON BORGES',cnh:'3572501560',telefone:'',origem:'SRJ8 - Itaborai',destino:'ERJ6 - Marica',status:'Cadastrado',frota:'Agregado'}
-  ];
-  let noTrackerSeed = [{id:'sem-1',base:'ERJ11',placa:'LLM2J20',carreta:'—',nome:'LEANDRO DE SOUZA FELIX',cnh:'5959388874',telefone:'21996326362',origem:'ERJ11 Cordovil',destino:'ERJ6 Niteroi',status:'Sem rastreamento',frota:'—'}];
-  let extra = load(STORAGE, []);
-  let drivers = [...initialDrivers, ...extra];
-  let activeTab = 'cadastrados';
-  let selectedDate = today();
-  let query = '';
-  let routeFilter = 'todas';
-  let checks = load(CHECK_KEY, {});
-  let importedBase = null;
+  const ROUTE_CATALOG = ['IDA Queimados SRJ2 x São Cristóvão ERJ8','VOLTA São Cristóvão ERJ8 x Queimados SRJ2','IDA Itaboraí SRJ8 x Maricá ERJ6','VOLTA Maricá ERJ6 x Itaboraí SRJ8','IDA Cordovil SRJ1 x Niterói ERJ11','VOLTA Niterói ERJ11 x Cordovil SRJ1','IDA São Cristóvão ERJ8 x Niterói ERJ11','VOLTA Niterói ERJ11 x São Cristóvão ERJ8','IDA Itaboraí SRJ8 x Niterói ERJ11','VOLTA Niterói ERJ11 x Itaboraí SRJ8'];
+  const routeOf = d => { const a=routePart(d.origem).toLowerCase(), b=routePart(d.destino).toLowerCase(); if(a.includes('srj2')&&b.includes('erj8')) return ROUTE_CATALOG[0]; if(a.includes('erj8')&&b.includes('srj2')) return ROUTE_CATALOG[1]; if(a.includes('srj8')&&b.includes('erj6')) return ROUTE_CATALOG[2]; if(a.includes('erj6')&&b.includes('srj8')) return ROUTE_CATALOG[3]; if(a.includes('srj1')&&b.includes('erj11')) return ROUTE_CATALOG[4]; if(a.includes('erj11')&&b.includes('srj1')) return ROUTE_CATALOG[5]; if(a.includes('erj8')&&b.includes('erj11')) return ROUTE_CATALOG[6]; if(a.includes('erj11')&&b.includes('erj8')) return ROUTE_CATALOG[7]; if(a.includes('srj8')&&b.includes('erj11')) return ROUTE_CATALOG[8]; if(a.includes('erj11')&&b.includes('srj8')) return ROUTE_CATALOG[9]; return a&&b ? `${routePart(d.origem)} x ${routePart(d.destino)}` : `Base ${clean(d.base)||'não informada'}`; };
+  const formatDate = date => date ? date.split('-').reverse().join('/') : '—';
+  const dateLabel = date => date===today() ? 'Hoje' : date===addDays(today(),1) ? 'Amanhã' : date===addDays(today(),-1) ? 'Ontem' : formatDate(date);
+  const initials = name => clean(name).split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase() || '—';
 
-  function load(key, fallback){ try { const x=JSON.parse(localStorage.getItem(key)); return x ?? fallback; } catch(e){ return fallback; } }
-  function save(){ localStorage.setItem(STORAGE, JSON.stringify(extra)); localStorage.setItem(CHECK_KEY, JSON.stringify(checks)); }
-  function checkKey(id){ return `${selectedDate}__${id}`; }
-  function getCheck(id){ return checks[checkKey(id)] || {fez:false,rodou:false,h1:'',h2:''}; }
-  function routes(list){ return [...new Set(list.map(routeOf))].sort((a,b)=>a.localeCompare(b,'pt-BR')); }
-  function matches(d){ const q=query.toLowerCase(); return (!q || [d.nome,d.base,d.placa,d.telefone,routeOf(d)].join(' ').toLowerCase().includes(q)) && (routeFilter==='todas'||routeOf(d)===routeFilter); }
-  function copy(value){ if(!value||value==='—') return; const done=()=>{const t=$('#toast');if(t){t.textContent='📋 Informação copiada!';t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),1600);}}; navigator.clipboard?.writeText(value).then(done).catch(()=>{const ta=document.createElement('textarea');ta.value=value;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();done();}); }
-  function copyButton(value,label){return value&&value!=='—'?`<button class="sm-copy" type="button" data-copy="${esc(value)}" title="Copiar ${label}">⧉</button>`:'';}
-  function driverCard(d, isNoTracker=false){
-    const c=getCheck(d.id), status=c.fez&&c.rodou?'Feito':c.fez?'Monitorado':'Pendente';
-    const normalizedPlate=clean(d.placa).toUpperCase().replace(/[^A-Z0-9]/g,'');
-    const allDrivers=[...drivers,...noTrackerSeed];
-    const samePlate=normalizedPlate&&normalizedPlate!=='NA'&&normalizedPlate!=='N/A' ? allDrivers.filter(x=>clean(x.placa).toUpperCase().replace(/[^A-Z0-9]/g,'')===normalizedPlate) : [d];
-    const platePosition=Math.max(1,samePlate.findIndex(x=>x.id===d.id)+1);
-    const plateCount=normalizedPlate&&normalizedPlate!=='NA'&&normalizedPlate!=='N/A'?samePlate.length:1;
-    const plateBadge='<span class="sm-plate-count">'+platePosition+'/'+plateCount+'</span>';
-    return `<article class="sm-driver-card ${isNoTracker?'sm-no-tracker':''}" data-driver-id="${esc(d.id)}">
-      <div class="sm-driver-head"><div><span class="sm-route-label">${esc(routeOf(d))}</span><h3>${esc(d.nome)}</h3></div><span class="sm-status sm-status-${status.toLowerCase()}" data-status>${status}</span></div>
-      <div class="sm-meta-grid"><div><small>BASE</small><strong>${esc(d.base||'—')}</strong></div><div><small>PLACA</small><strong>${esc(d.placa||'—')} ${plateBadge} ${copyButton(d.placa,'placa')}</strong></div><div><small>CNH</small><strong>${esc(d.cnh||'—')} ${copyButton(d.cnh,'CNH')}</strong></div><div><small>TELEFONE</small><strong>${esc(formatPhone(d.telefone))} ${copyButton(d.telefone,'telefone')}</strong></div></div>
-      <div class="sm-checklist"><div class="sm-check-title"><strong>Checklist de ${selectedDate.split('-').reverse().join('/')}</strong><span>dois horários</span></div><label><input type="checkbox" data-check="fez" ${c.fez?'checked':''}> Fez o monitoramento</label><label><input type="checkbox" data-check="rodou" ${c.rodou?'checked':''}> Rodou no dia</label><div class="sm-times"><label>Horário 1<input type="time" data-check="h1" value="${esc(c.h1)}"></label><label>Horário 2<input type="time" data-check="h2" value="${esc(c.h2)}"></label></div></div>
-    </article>`;
+  const initialDrivers = window.SM_IMPORTED_DRIVERS || [];
+  if(!localStorage.getItem('spot_sm_planilha_v1')){ localStorage.removeItem(STORAGE); localStorage.setItem('spot_sm_planilha_v1','1'); }
+  let saved = load(STORAGE, {}), extra = saved.extra || [], schedules = saved.schedules || [], routeLabels = saved.routeLabels || {}, checks = load(CHECK_KEY, {});
+  let drivers = saved.drivers || [...initialDrivers, ...extra], selectedDate = today(), query='', routeFilter='todas';
+  const allRoutes = () => { const routes=[...new Set([...ROUTE_CATALOG,...drivers.map(routeOf)])], generated=new Map(daySchedules().slice().sort((a,b)=>`${a.start||'99:99'}-${a.createdAt||''}`.localeCompare(`${b.start||'99:99'}-${b.createdAt||''}`)).map((s,i)=>[s.route,i])); return routes.sort((a,b)=>{const ga=generated.has(a),gb=generated.has(b);if(ga&&gb)return generated.get(a)-generated.get(b);if(ga)return -1;if(gb)return 1;const ia=ROUTE_CATALOG.indexOf(a),ib=ROUTE_CATALOG.indexOf(b);if(ia>=0&&ib>=0)return ia-ib;if(ia>=0)return -1;if(ib>=0)return 1;return a.localeCompare(b,'pt-BR');}); };
+  const routeLabel = route => routeLabels[route] || route;
+  const driversForRoute = route => drivers.filter(d=>routeOf(d)===route);
+  const bases = () => [...new Set(drivers.map(d=>clean(d.base)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const scheduleDrivers = s => s.driverIds?.length ? drivers.filter(d=>s.driverIds.includes(d.id)) : driversForRoute(s.route);
+  const daySchedules = () => schedules.filter(s=>s.date===selectedDate);
+  const checkKey = (scheduleId, driverId) => `${scheduleId}__${driverId}`;
+  const isApproved = (scheduleId, driverId) => !!checks[checkKey(scheduleId,driverId)];
+  const setApproved = (scheduleId, driverId, value) => { const k=checkKey(scheduleId,driverId); if(value) checks[k]={approvedAt:new Date().toISOString()}; else delete checks[k]; save(); render(); };
+  const scheduleForRoute = route => daySchedules().filter(s=>s.route===route).sort((a,b)=>a.start.localeCompare(b.start));
+  const visibleRoutes = () => allRoutes().filter(route => routeFilter==='todas'||route===routeFilter).filter(route => !query || [route,routeLabel(route),...driversForRoute(route).map(d=>`${d.nome} ${d.placa} ${d.base}`)].join(' ').toLowerCase().includes(query.toLowerCase()));
+  const makeSchedule = data => ({id:`sch-${Date.now()}`,...data,createdAt:new Date().toISOString()});
+
+  function toast(message){ const t=$('#toast'); t.textContent=message; t.classList.remove('hidden'); clearTimeout(window.__spotToast); window.__spotToast=setTimeout(()=>t.classList.add('hidden'),2200); }
+  function renderHeader(){ $('#sm-date').value=selectedDate; $('#sm-date-label').textContent=dateLabel(selectedDate); $('#sm-review-title').textContent=`Review das rotas de ${dateLabel(selectedDate).toLowerCase()}`; }
+  function renderKpis(){
+    const routes=visibleRoutes(), day=daySchedules(), assigned=day.reduce((n,s)=>n+scheduleDrivers(s).length,0), approved=day.reduce((n,s)=>n+scheduleDrivers(s).filter(d=>isApproved(s.id,d.id)).length,0), total=day.length ? assigned : 0;
+    $('#sm-kpis').innerHTML=[['rotas',routes.filter(r=>scheduleForRoute(r).length).length,'Rotas programadas'],['drivers',assigned,'Motoristas no dia'],['approved',approved,'Checklist aprovado'],['pending',Math.max(total-approved,0),'Pendências']].map(([type,n,label])=>`<div class="sm-kpi sm-kpi-${type}"><span>${n}</span><small>${label}</small><b>${type==='rotas'?'ROTAS':type==='approved'?'OK':'DIA'}</b></div>`).join('');
   }
-  function render(){
-    const tab=$('#sm-monitoramento'); if(!tab)return;
-    const active=drivers.filter(d=>d.status==='Cadastrado'), missing=[...noTrackerSeed,...extra.filter(d=>d.status==='Sem rastreamento')];
-    const list=activeTab==='cadastrados'?active:activeTab==='sem'?missing:active, visible=list.filter(matches);
-    const allRoutes=routes(list);
-    $('#sm-route-filter').innerHTML='<option value="todas">Todas as rotas</option>'+allRoutes.map(r=>`<option value="${esc(r)}" ${routeFilter===r?'selected':''}>${esc(r)}</option>`).join('');
-    $('#sm-date').value=selectedDate; $('#sm-search').value=query;
-    $('#sm-total').textContent=active.length; $('#sm-missing').textContent=missing.length;
-    const done=active.filter(d=>{const c=getCheck(d.id);return c.fez&&c.rodou;}).length; $('#sm-done').textContent=done;
-    $('#sm-pending').textContent=Math.max(active.length-done,0);
-    $('#sm-drivers-list').innerHTML=visible.length?visible.map(d=>driverCard(d,activeTab==='sem')).join(''):`<div class="sm-empty"><strong>Nenhum motorista encontrado</strong><span>Ajuste a busca ou o filtro de rota.</span></div>`;
-    $$('.sm-tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.smTab===activeTab));
-    $('#sm-subtitle').textContent=activeTab==='cadastrados'?'Motoristas vinculados ao SM, agrupados por rota.':activeTab==='sem'?'Motoristas que precisam ser cadastrados no rastreamento.':'Marque fez ou não fez, se rodou no dia e registre os dois horários.';
+  function schedulePill(s){ return `<div class="sm-schedule-pill"><span class="sm-shift">${esc(s.shift)}</span><strong>${esc(s.start)} — ${esc(s.end)}</strong><span class="sm-schedule-date">${formatDate(s.date)}</span><button class="sm-delete-schedule" data-delete-schedule="${s.id}" type="button" title="Remover programação">×</button></div>`; }
+  function driverRow(d, schedule){ const approved=isApproved(schedule.id,d.id); return `<div class="sm-driver-row"><span class="sm-avatar">${initials(d.nome)}</span><div class="sm-driver-name"><strong>${esc(d.nome)}</strong><small>${esc(d.base||'Base não informada')} · Cavalo: ${esc(d.placa||'Sem placa')} · Carreta: ${esc(d.carreta||'—')}</small></div><span class="sm-frota">${esc(d.frota||'—')}</span><button class="sm-edit-driver" data-edit-driver="${esc(d.id)}" type="button" title="Editar cadastro">editar</button><label class="sm-approve ${approved?'approved':''}"><input type="checkbox" data-approve="${schedule.id}|${d.id}" ${approved?'checked':''}><span>${approved?'Aprovado':'Aprovar checklist'}</span></label></div>`; }
+  function routeCard(route){
+    const ds=driversForRoute(route), ss=scheduleForRoute(route), show=ss.length?ss.map(s=>{const selected=scheduleDrivers(s);return `<div class="sm-shift-block"><div class="sm-shift-head"><div><span class="sm-eyebrow">${esc(s.shift)}${s.base?` · ${esc(s.base)}`:''}</span><h4>${esc(s.start)} às ${esc(s.end)}</h4></div><span class="sm-status-chip ${selected.every(d=>isApproved(s.id,d.id))?'done':''}">${selected.filter(d=>isApproved(s.id,d.id)).length}/${selected.length} aprovados</span></div><div class="sm-driver-table">${selected.map(d=>driverRow(d,s)).join('')}</div>${s.note?`<p class="sm-note">${esc(s.note)}</p>`:''}</div>`}).join(''):`<div class="sm-unscheduled"><span>Sem programação para ${dateLabel(selectedDate).toLowerCase()}</span><button type="button" class="editor-btn" data-program-route="${esc(route)}">Programar esta rota</button></div>`;
+    return `<article class="sm-route-card"><div class="sm-route-card-head"><div><span class="sm-route-index">ROTA ${String(allRoutes().indexOf(route)+1).padStart(2,'0')}</span><h3>${esc(routeLabel(route))}</h3><p>${ds.length} motorista${ds.length===1?'':'s'} vinculados · ${ss.length?`${ss.length} turno${ss.length===1?'':'s'} no dia`:'aguardando horário'}</p></div><button type="button" class="sm-route-add" data-program-route="${esc(route)}">+ turno</button></div><div class="sm-route-schedules">${show}</div></article>`;
   }
-  function normalizeHeader(v){ return clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,''); }
-  function fromImportedRow(row, index, status){
-    const pick=(...names)=>{for(const n of names){const key=normalizeHeader(n);const found=Object.keys(row).find(k=>normalizeHeader(k)===key);if(found&&row[found]!=null&&clean(row[found]))return clean(row[found]);}return '';};
-    const nome=pick('Nome completo do motorista','Nome do motorista','Motorista'); if(!nome||nome.toLowerCase().includes('preencher')) return null;
-    return {id:`import-${status}-${index}-${Date.now()}`,base:pick('Base'),placa:pick('Placa Cavalo','Placa'),carreta:pick('Placa Carreta')||'—',nome,cnh:pick('Número da CNH','CNH'),telefone:pick('Telefone do motorista','Telefone'),origem:pick('Origem da viagem','Origem'),destino:pick('Destino da viagem','Destino'),status,frota:pick('Frota'),observacoes:pick('Observações / status')};
-  }
-  async function importSpreadsheet(file){
-    if(!file) return;
-    if(!window.ExcelJS){alert('A biblioteca de planilhas ainda está carregando. Tente novamente em alguns segundos.');return;}
-    const workbook=new ExcelJS.Workbook();
-    try{
-      const buffer=await file.arrayBuffer(); await workbook.xlsx.load(buffer);
-      const active=[], missing=[];
-      workbook.eachSheet((sheet, sheetIndex)=>{
-        const rows=[]; let headerRow=0;
-        sheet.eachRow({includeEmpty:false},(row,rowNumber)=>{const values=row.values.slice(1).map(v=>v?.text||v?.result||v); if(!headerRow && values.some(v=>normalizeHeader(v)==='base') && values.some(v=>{const h=normalizeHeader(v);return h.includes('nomecompletodomotorista')||h.includes('nomedomotorista')||(h.includes('nome')&&h.includes('motorista'));})){headerRow=rowNumber; rows.header=values;} else if(headerRow && rowNumber>headerRow) rows.push(values);});
-        if(!headerRow) return;
-        const h=rows.header; const isMissing=/sem|rastreador/i.test(sheet.name)||sheetIndex>1;
-        rows.forEach((values,i)=>{const obj={};h.forEach((key,j)=>{obj[key]=values[j]});const d=fromImportedRow(obj,i,isMissing?'Sem rastreamento':'Cadastrado');if(d)(isMissing?missing:active).push(d);});
-      });
-      if(!active.length&&!missing.length){alert('Não encontrei dados preenchidos. Verifique se a planilha tem os cabeçalhos na linha 4.');return;}
-      importedBase=active; drivers=[...importedBase,...extra]; noTrackerSeed=missing; activeTab='cadastrados'; query=''; routeFilter='todas'; render();
-      localStorage.setItem('spot_sm_imported_v1',JSON.stringify({active:importedBase,missing:noTrackerSeed}));
-      alert(`Planilha importada: ${active.length} cadastrados e ${missing.length} sem rastreamento.`);
-    }catch(error){console.error(error);alert('Não foi possível ler a planilha. Confirme se o arquivo é XLSX válido.');}
-  }
-  function restoreImported(){ const saved=load('spot_sm_imported_v1',null); if(saved?.active?.length){importedBase=saved.active;drivers=[...importedBase,...extra];noTrackerSeed=saved.missing||[];} }
+  function renderRoutes(){ $('#sm-route-filter').innerHTML='<option value="todas">Todas as rotas</option>'+allRoutes().map(r=>`<option value="${esc(r)}" ${routeFilter===r?'selected':''}>${esc(routeLabel(r))}</option>`).join(''); const routes=visibleRoutes(); $('#sm-routes-list').innerHTML=routes.length?routes.map(routeCard).join(''):`<div class="sm-empty"><strong>Nenhuma rota encontrada</strong><span>Limpe a busca ou importe uma nova planilha.</span></div>`; }
+  function renderReview(){ const day=daySchedules(), routes=[...new Set(day.map(s=>s.route))]; $('#sm-day-review').innerHTML=routes.length?`<div class="sm-review-grid">${routes.map(route=>{const ss=scheduleForRoute(route), total=ss.reduce((n,s)=>n+scheduleDrivers(s).length,0), done=ss.reduce((n,s)=>n+scheduleDrivers(s).filter(d=>isApproved(s.id,d.id)).length,0);return `<div class="sm-review-card"><div><span class="sm-eyebrow">ROTA DO DIA</span><h3>${esc(routeLabel(route))}</h3></div><div class="sm-review-line"><strong>${ss.map(s=>`${esc(s.start)}–${esc(s.end)}${s.base?` · ${esc(s.base)}`:''}`).join(' · ')}</strong><span class="sm-status-chip ${done===total?'done':''}">${done}/${total} OK</span></div><div class="sm-mini-bar"><span style="width:${total?done/total*100:0}%"></span></div></div>`}).join('')}</div>`:`<div class="sm-empty sm-empty-review"><strong>Nenhuma rota programada para ${dateLabel(selectedDate).toLowerCase()}</strong><span>Programe a manhã ou a tarde para montar o review do dia.</span><button type="button" id="sm-review-program" class="editor-btn primary">Programar primeira rota</button></div>`; }
+  function renderChecklist(){ const items=daySchedules().flatMap(s=>scheduleDrivers(s).map(d=>({s,d,approved:isApproved(s.id,d.id)}))), approved=items.filter(x=>x.approved).length, percent=items.length?Math.round(approved/items.length*100):0; $('#sm-check-percent').textContent=`${percent}%`; $('#sm-progress-bar').style.width=`${percent}%`; const content=items.slice(0,8).map(({s,d,approved})=>`<div class="sm-check-item"><div><strong>${esc(d.nome)}</strong><small>${esc(routeLabel(s.route))} · ${esc(s.start)}–${esc(s.end)}</small></div><span class="sm-check-mark ${approved?'is-approved':''}">${approved?'✓':'—'}</span></div>`).join('')+(items.length>8?`<small class="sm-more">+ ${items.length-8} motoristas no painel de rotas</small>`:''); $('#sm-checklist-list').innerHTML=items.length?content:'<div class="sm-side-empty">Ainda não há motoristas em rotas programadas.</div>'; }
+  function renderNextActions(){ const pending=daySchedules().flatMap(s=>scheduleDrivers(s).filter(d=>!isApproved(s.id,d.id)).map(d=>({s,d}))); $('#sm-next-actions').innerHTML=pending.length?pending.slice(0,4).map(({s,d})=>`<div class="sm-action"><span class="sm-action-icon">!</span><div><strong>${esc(d.nome)}</strong><small>Aprovar em ${esc(routeLabel(s.route))}</small></div></div>`).join(''):`<div class="sm-action sm-action-ok"><span class="sm-action-icon">✓</span><div><strong>Tudo em ordem</strong><small>Não há pendências para esta data.</small></div></div>`; }
+  function render(){ renderHeader(); renderKpis(); renderReview(); renderRoutes(); renderChecklist(); renderNextActions(); }
+  function renderScheduleDrivers(){ const route=$('#sm-form-route').value, base=$('#sm-form-base').value, list=driversForRoute(route).filter(d=>!base||d.base===base); $('#sm-form-drivers').innerHTML=list.length?list.map(d=>`<label class="sm-form-driver"><input type="checkbox" name="driverIds" value="${esc(d.id)}" checked><span><strong>${esc(d.nome)}</strong><small>${esc(d.base||'Sem base')} · ${esc(d.placa||'Sem placa')}</small></span></label>`).join(''):'<div class="sm-side-empty">Nenhum motorista encontrado nessa rota/base. Você poderá programar o horário e adicionar motoristas depois.</div>'; }
+  function openModal(route){ $('#sm-modal').classList.remove('hidden'); $('#sm-modal').setAttribute('aria-hidden','false'); $('#sm-form-date').value=selectedDate; $('#sm-form-route').innerHTML=allRoutes().map(r=>`<option value="${esc(r)}" ${r===route?'selected':''}>${esc(routeLabel(r))}</option>`).join(''); $('#sm-form-base').innerHTML='<option value="">Todas as bases</option>'+bases().map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join(''); renderScheduleDrivers(); $('#sm-schedule-form').querySelector('[name=start]').focus(); }
+  function closeModal(){ $('#sm-modal').classList.add('hidden'); $('#sm-modal').setAttribute('aria-hidden','true'); $('#sm-schedule-form').reset(); }
+  function openDriverModal(id){ const d=drivers.find(x=>x.id===id); if(!d)return; const form=$('#sm-driver-form'); Object.entries({id,nome:d.nome||'',base:d.base||'',cpf:d.cpf||'',cnh:d.cnh||'',telefone:d.telefone||'',placa:d.placa||'',carreta:d.carreta||'',origem:d.origem||'',destino:d.destino||'',observacoes:d.observacoes||''}).forEach(([k,v])=>{if(form.elements[k])form.elements[k].value=v;}); $('#sm-driver-modal').classList.remove('hidden'); $('#sm-driver-modal').setAttribute('aria-hidden','false'); }
+  function closeDriverModal(){ $('#sm-driver-modal').classList.add('hidden'); $('#sm-driver-modal').setAttribute('aria-hidden','true'); $('#sm-driver-form').reset(); }
+  function renderBases(){ const grouped=bases().map(base=>`<section class="sm-base-group" data-drop-base="${esc(base)}"><div class="sm-base-group-head"><div><span class="sm-eyebrow">BASE FIXA</span><h3>${esc(base)}</h3></div><span>${drivers.filter(d=>d.base===base).length} motoristas</span></div><div class="sm-base-drivers">${drivers.filter(d=>d.base===base).map(d=>`<div class="sm-base-driver" draggable="true" data-drag-driver="${esc(d.id)}"><span class="sm-avatar">${initials(d.nome)}</span><div><strong>${esc(d.nome)}</strong><small>${esc(d.placa||'Sem placa')} · ${esc(routeLabel(routeOf(d)))}</small></div><button class="sm-edit-driver" data-edit-driver="${esc(d.id)}" type="button">editar</button></div>`).join('')}</div><small class="sm-drop-hint">Arraste um motorista para esta base</small></section>`).join(''); $('#sm-bases-list').innerHTML=grouped||'<div class="sm-side-empty">Nenhuma base cadastrada.</div>'; $('#sm-transfer-driver').innerHTML=drivers.map(d=>`<option value="${esc(d.id)}">${esc(d.nome)} — ${esc(d.base||'sem base')}</option>`).join(''); $('#sm-transfer-base').innerHTML=bases().map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join(''); }
+  function transferDriver(id,target){ const d=drivers.find(x=>x.id===id); target=clean(target); if(!d||!target||d.base===target)return; d.base=target; extra=drivers.filter(drv=>!initialDrivers.some(base=>base.id===drv.id)); save(); renderBases(); render(); toast(`${d.nome} transferido para ${target}.`); }
+  function openBases(){ renderBases(); $('#sm-bases-modal').classList.remove('hidden'); $('#sm-bases-modal').setAttribute('aria-hidden','false'); }
+  function closeBases(){ $('#sm-bases-modal').classList.add('hidden'); $('#sm-bases-modal').setAttribute('aria-hidden','true'); }
+  function renderRouteNames(){ $('#sm-route-names-list').innerHTML=ROUTE_CATALOG.map((route,i)=>`<label class="sm-route-name-row"><span><small>ROTA ${String(i+1).padStart(2,'0')}</small><strong>${esc(route)}</strong></span><input name="routeLabel-${i}" data-route-key="${esc(route)}" value="${esc(routeLabel(route))}" required></label>`).join(''); }
+  function openRoutes(){ renderRouteNames(); $('#sm-routes-modal').classList.remove('hidden'); $('#sm-routes-modal').setAttribute('aria-hidden','false'); }
+  function closeRoutes(){ $('#sm-routes-modal').classList.add('hidden'); $('#sm-routes-modal').setAttribute('aria-hidden','true'); }
+  function exportPdf(){ const {jsPDF}=window.jspdf||{}; if(!jsPDF){toast('A biblioteca de PDF ainda está carregando.');return;} const pdf=new jsPDF({unit:'mm',format:'a4'}); const margin=15; let y=18; pdf.setTextColor(35,55,40); pdf.setFont('helvetica','bold'); pdf.setFontSize(18); pdf.text('SM MONITORAMENTO',margin,y); pdf.setFontSize(10); pdf.setFont('helvetica','normal'); pdf.text(`Review operacional — ${formatDate(selectedDate)} (${dateLabel(selectedDate)})`,margin,y+7); y+=18; daySchedules().forEach(s=>{const ds=scheduleDrivers(s); if(y>270){pdf.addPage();y=18;} pdf.setDrawColor(210,224,205);pdf.line(margin,y,195,y);y+=7;pdf.setFont('helvetica','bold');pdf.setFontSize(12);pdf.text(routeLabel(s.route),margin,y);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text(`${s.shift} · ${s.start} às ${s.end}${s.base?` · ${s.base}`:''} · ${ds.filter(d=>isApproved(s.id,d.id)).length}/${ds.length} aprovados`,margin,y+5);y+=12;ds.forEach(d=>{if(y>280){pdf.addPage();y=18;}pdf.text(`${isApproved(s.id,d.id)?'OK':'PENDENTE'}  ${d.nome} — ${d.base||'sem base'} · ${d.placa||'sem placa'}`,margin+3,y);y+=5;});}); if(!daySchedules().length) pdf.text('Nenhuma rota programada para esta data.',margin,y); pdf.save(`review-sm-${selectedDate}.pdf`); toast('Review baixado em PDF.'); }
+  function normalizeHeader(v){return clean(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');}
+  async function importSpreadsheet(file){ if(!file||!window.ExcelJS)return; const workbook=new ExcelJS.Workbook(); try{await workbook.xlsx.load(await file.arrayBuffer()); const imported=[]; workbook.eachSheet(sheet=>{let header=null;const sheetIsMissing=/sem\s*rastreador/i.test(sheet.name);sheet.eachRow({includeEmpty:false},row=>{const vals=row.values.slice(1).map(v=>v?.text||v?.result||v); if(!header&&vals.some(v=>normalizeHeader(v).includes('nome'))){header=vals;return;} if(header){const obj={};header.forEach((h,i)=>obj[normalizeHeader(h)]=vals[i]);const nome=obj.nomecompletodomotorista||obj.nomedomotorista||obj.motorista;if(nome&&String(nome).toLowerCase()!=='preencher'){imported.push({id:`import-${Date.now()}-${imported.length}`,nome,cpf:obj.cpf||obj.numerodocpf||'',base:obj.base||'',placa:obj.placacavalo||obj.placacavalo||obj.placa||'',carreta:obj.placacarreta||obj.carreta||'',cnh:obj.numerodacnh||obj.cnh||'',telefone:obj.telefonedomotorista||obj.telefone||'',origem:obj.origemdaviagem||obj.origem||'',destino:obj.destinodaviagem||obj.destino||'',observacoes:sheetIsMissing?'SEM RASTREADOR':'',status:sheetIsMissing?'Sem rastreamento':'Cadastrado',frota:obj.frota||'—'});}}});}); if(imported.length){extra=[...extra,...imported];drivers=[...initialDrivers,...extra];save();render();toast(`${imported.length} motoristas importados, incluindo a aba SEM RASTREADOR.`);}else alert('Não encontrei motoristas preenchidos na planilha.');}catch(e){alert('Não foi possível ler a planilha. Confirme se o arquivo é XLSX válido.');} }
   function bind(){
-    $$('.sm-tab-btn').forEach(b=>b.addEventListener('click',()=>{activeTab=b.dataset.smTab;routeFilter='todas';render();}));
-    $('#sm-search').addEventListener('input',e=>{query=e.target.value;render();});
-    $('#sm-route-filter').addEventListener('change',e=>{routeFilter=e.target.value;render();});
-    $('#sm-date').addEventListener('change',e=>{selectedDate=e.target.value||today();render();});
-    $('#sm-reset').addEventListener('click',()=>{query='';routeFilter='todas';selectedDate=today();render();});
-    $('#sm-import-file').addEventListener('change',e=>importSpreadsheet(e.target.files[0]));
-    $('#sm-monitoramento-btn')?.addEventListener('click',()=>{if(typeof openSection==='function')openSection('sm-monitoramento');});
-    $('#sm-add-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const d={id:'extra-'+Date.now(),base:f.get('base'),placa:f.get('placa'),carreta:'—',nome:f.get('nome'),cnh:f.get('cnh'),telefone:f.get('telefone'),origem:f.get('origem'),destino:f.get('destino'),status:'Sem rastreamento',frota:'—'};extra.push(d);drivers=[...initialDrivers,...extra];e.currentTarget.reset();activeTab='sem';render();});
-    $('#sm-add-driver-btn').addEventListener('click',()=>{document.querySelector('.sm-add-card')?.scrollIntoView({behavior:'smooth',block:'center'});document.querySelector('#sm-add-form input[name=nome]')?.focus();});
-    $('#sm-drivers-list').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy);});
-    $('#sm-drivers-list').addEventListener('change',e=>{const card=e.target.closest('[data-driver-id]');if(!card||!e.target.matches('[data-check]'))return;const id=card.dataset.driverId;const c=getCheck(id);c[e.target.dataset.check]=e.target.type==='checkbox'?e.target.checked:e.target.value;checks[checkKey(id)]=c;save();render();});
+    $('#sm-date').addEventListener('change',e=>{selectedDate=e.target.value||today();render();}); $('#sm-prev-day').addEventListener('click',()=>{selectedDate=addDays(selectedDate,-1);render();}); $('#sm-next-day').addEventListener('click',()=>{selectedDate=addDays(selectedDate,1);render();}); $('#sm-search').addEventListener('input',e=>{query=e.target.value;render();}); $('#sm-route-filter').addEventListener('change',e=>{routeFilter=e.target.value;render();}); $('#sm-reset').addEventListener('click',()=>{query='';routeFilter='todas';render();}); $('#sm-add-schedule-btn').addEventListener('click',()=>openModal()); $('#sm-open-routes').addEventListener('click',openRoutes); $('#sm-close-routes').addEventListener('click',closeRoutes); $('#sm-cancel-routes').addEventListener('click',closeRoutes); $('#sm-open-bases').addEventListener('click',openBases); $('#sm-close-bases').addEventListener('click',closeBases); $('#sm-close-modal').addEventListener('click',closeModal); $('#sm-cancel-modal').addEventListener('click',closeModal); $('#sm-export-pdf').addEventListener('click',exportPdf); $('#sm-import-file').addEventListener('change',e=>importSpreadsheet(e.target.files[0])); $('#sm-form-route').addEventListener('change',renderScheduleDrivers); $('#sm-form-base').addEventListener('change',renderScheduleDrivers); $('#sm-select-all-drivers').addEventListener('click',()=>{$$('#sm-form-drivers input[type=checkbox]').forEach(input=>input.checked=true);});
+    $('#sm-schedule-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget), driverIds=f.getAll('driverIds');schedules.push(makeSchedule({route:f.get('route'),base:f.get('base'),driverIds,date:f.get('date'),shift:f.get('shift'),start:f.get('start'),end:f.get('end'),note:f.get('note')}));selectedDate=f.get('date');save();closeModal();render();toast('Rota programada com a base e os motoristas selecionados.');});
+    $('#sm-close-driver-modal').addEventListener('click',closeDriverModal); $('#sm-cancel-driver-modal').addEventListener('click',closeDriverModal);
+    $('#sm-driver-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget), d=drivers.find(x=>x.id===f.get('id'));if(!d)return;const oldRoute=routeOf(d);['nome','base','cpf','cnh','telefone','placa','carreta','origem','destino','observacoes'].forEach(k=>{d[k]=f.get(k)||'';});const newRoute=routeOf(d);if(oldRoute!==newRoute)schedules=schedules.map(s=>s.route===oldRoute?{...s,route:newRoute}:s);extra=drivers.filter(drv=>!initialDrivers.some(base=>base.id===drv.id));save();closeDriverModal();render();toast('Cadastro do motorista atualizado.');});
+    $('#sm-transfer-form').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget), d=drivers.find(x=>x.id===f.get('driverId')), target=clean(f.get('newBase'))||f.get('targetBase');transferDriver(d?.id,target);});
+    $('#sm-bases-list').addEventListener('dragstart',e=>{const card=e.target.closest('[data-drag-driver]');if(card){e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',card.dataset.dragDriver);card.classList.add('sm-dragging');}}); $('#sm-bases-list').addEventListener('dragend',e=>{e.target.closest('[data-drag-driver]')?.classList.remove('sm-dragging');}); $('#sm-bases-list').addEventListener('dragover',e=>{const box=e.target.closest('[data-drop-base]');if(box){e.preventDefault();box.classList.add('sm-drop-active');e.dataTransfer.dropEffect='move';}}); $('#sm-bases-list').addEventListener('dragleave',e=>{const box=e.target.closest('[data-drop-base]');if(box&&!box.contains(e.relatedTarget))box.classList.remove('sm-drop-active');}); $('#sm-bases-list').addEventListener('drop',e=>{const box=e.target.closest('[data-drop-base]');if(!box)return;e.preventDefault();box.classList.remove('sm-drop-active');transferDriver(e.dataTransfer.getData('text/plain'),box.dataset.dropBase);});
+    $('#sm-route-names-form').addEventListener('submit',e=>{e.preventDefault();$$('[data-route-key]',e.currentTarget).forEach(input=>{routeLabels[input.dataset.routeKey]=clean(input.value)||input.dataset.routeKey;});save();closeRoutes();render();toast('Nomes das rotas atualizados.');});
+    document.addEventListener('click',e=>{const approve=e.target.closest('[data-approve]');if(approve){const [sid,did]=approve.dataset.approve.split('|');setApproved(sid,did,approve.checked);return;} const edit=e.target.closest('[data-edit-driver]');if(edit){openDriverModal(edit.dataset.editDriver);return;} const route=e.target.closest('[data-program-route]');if(route){openModal(route.dataset.programRoute);return;} const del=e.target.closest('[data-delete-schedule]');if(del&&confirm('Remover esta programação e seus horários?')){schedules=schedules.filter(s=>s.id!==del.dataset.deleteSchedule);save();render();toast('Programação removida.');return;} if(e.target.id==='sm-review-program')openModal();});
   }
-  function start(){if(!$('#sm-monitoramento'))return;restoreImported();bind();render();}
+  function start(){if(!$('#sm-monitoramento'))return;bind();render();}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

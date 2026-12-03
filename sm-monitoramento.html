@@ -5,30 +5,57 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SM Monitoramento — Parceiro Spot</title>
   <link rel="stylesheet" href="style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
-  <main id="sm-standalone" style="max-width:1180px;margin:0 auto;padding:22px 18px 40px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
-      <a href="index.html" class="editor-btn">← Voltar ao menu</a>
-      <strong style="font-size:12px;color:#64748b;">PARCEIRO SPOT</strong>
+  <main id="sm-standalone">
+    <div class="sm-topbar">
+      <div class="sm-top-actions"><a href="index.html" class="editor-btn">← Voltar ao menu</a><button id="sm-open-routes" class="editor-btn" type="button">✎ Editar rotas</button><button id="sm-open-bases" class="editor-btn sm-base-button" type="button">▦ Bases fixas</button></div>
+      <div class="sm-brand"><span class="sm-brand-dot"></span><span>PARCEIRO SPOT</span></div>
     </div>
-  <!-- SEÇÃO SM MONITORAMENTO -->
-  <div id="sm-monitoramento" class="section">
-    <div class="section-header sm-section-header">
-      <div><span class="sm-eyebrow">CONTROLE OPERACIONAL</span><h2>📡 SM MONITORAMENTO</h2><p id="sm-subtitle">Motoristas vinculados ao SM, agrupados por rota.</p></div>
-      <div class="sm-date-control"><label for="sm-date">Data do monitoramento</label><input id="sm-date" type="date"></div>
-    </div>
-    <div class="sm-dashboard"><div class="sm-stat"><span id="sm-total">0</span><small>MOTORISTAS CADASTRADOS</small></div><div class="sm-stat sm-stat-warning"><span id="sm-missing">0</span><small>SEM RASTREAMENTO</small></div><div class="sm-stat sm-stat-success"><span id="sm-done">0</span><small>CHECKLIST COMPLETO</small></div><div class="sm-stat sm-stat-muted"><span id="sm-pending">0</span><small>PENDENTES HOJE</small></div></div>
-    <div class="sm-tabs" role="tablist"><button class="sm-tab-btn active" data-sm-tab="cadastrados">Motoristas Cadastrados</button><button class="sm-tab-btn" data-sm-tab="sem">Sem rastreamento</button><button class="sm-tab-btn" data-sm-tab="checklist">CHECKLIST</button></div>
-    <div class="sm-toolbar"><label class="sm-search"><span>⌕</span><input id="sm-search" type="search" placeholder="Buscar nome, base, placa ou telefone"></label><label class="sm-filter"><span>ROTA</span><select id="sm-route-filter"><option value="todas">Todas as rotas</option></select></label><button id="sm-reset" type="button" class="editor-btn">Limpar filtros</button><button id="sm-add-driver-btn" type="button" class="editor-btn primary">+ Adicionar motorista</button><label class="editor-btn sm-import-btn" for="sm-import-file">⇧ Importar planilha</label><input id="sm-import-file" type="file" accept=".xlsx,.xls,.csv" hidden></div>
-    <div id="sm-drivers-list" class="sm-drivers-list"></div>
-    <div class="sm-add-card"><div><span class="sm-eyebrow">CADASTRO RÁPIDO</span><h3>Adicionar motorista</h3><p>Preencha os dados de quem ainda não fez o rastreamento. Ele ficará salvo nesta aba neste navegador.</p></div><form id="sm-add-form" class="sm-add-form"><input name="nome" required placeholder="Nome completo"><input name="base" required placeholder="Base (ex.: ERJ11)"><input name="placa" placeholder="Placa"><input name="cnh" placeholder="CNH"><input name="telefone" placeholder="Telefone"><input name="origem" placeholder="Origem da rota"><input name="destino" placeholder="Destino da rota"><button class="editor-btn primary" type="submit">+ Adicionar à lista</button></form></div>
-  </div>
 
+    <section id="sm-monitoramento" class="sm-shell">
+      <header class="sm-hero">
+        <div class="sm-hero-copy">
+          <span class="sm-eyebrow">CONTROLE OPERACIONAL</span>
+          <h1>SM Monitoramento</h1>
+          <p>Programação diária de rotas, motoristas e checklist de acompanhamento.</p>
+        </div>
+        <div class="sm-date-panel">
+          <label for="sm-date">Data da operação</label>
+          <div class="sm-date-row"><button id="sm-prev-day" class="sm-icon-btn" type="button" aria-label="Dia anterior">‹</button><input id="sm-date" type="date"><button id="sm-next-day" class="sm-icon-btn" type="button" aria-label="Próximo dia">›</button></div>
+          <strong id="sm-date-label">Hoje</strong>
+        </div>
+      </header>
+
+      <div class="sm-kpis" id="sm-kpis"></div>
+
+      <div class="sm-page-grid">
+        <section class="sm-main-column">
+          <div class="sm-section-heading"><div><span class="sm-eyebrow">VISÃO DO DIA</span><h2 id="sm-review-title">Review das rotas de hoje</h2></div><button id="sm-export-pdf" class="editor-btn primary" type="button">↓ Baixar review em PDF</button></div>
+          <div id="sm-day-review" class="sm-day-review"></div>
+
+          <div class="sm-section-heading sm-routes-heading"><div><span class="sm-eyebrow">CADASTRO POR ROTA</span><h2>Rotas e motoristas</h2></div><div class="sm-heading-actions"><button id="sm-add-schedule-btn" class="editor-btn primary" type="button">+ Programar rota</button><label class="editor-btn sm-import-btn" for="sm-import-file">⇧ Importar planilha</label><input id="sm-import-file" type="file" accept=".xlsx,.xls,.csv" hidden></div></div>
+          <div class="sm-toolbar"><label class="sm-search"><span>⌕</span><input id="sm-search" type="search" placeholder="Buscar rota, motorista, placa ou base"></label><select id="sm-route-filter"><option value="todas">Todas as rotas</option></select><button id="sm-reset" type="button" class="editor-btn">Limpar</button></div>
+          <div id="sm-routes-list" class="sm-routes-list"></div>
+        </section>
+
+        <aside class="sm-side-column">
+          <div class="sm-side-card sm-check-card"><div class="sm-side-title"><div><span class="sm-eyebrow">ACOMPANHAMENTO</span><h3>Checklist do dia</h3></div><span id="sm-check-percent" class="sm-percent">0%</span></div><div class="sm-progress"><span id="sm-progress-bar"></span></div><p class="sm-help">A aprovação permanece salva para esta rota e motorista até ser desativada.</p><div id="sm-checklist-list" class="sm-checklist-list"></div></div>
+          <div class="sm-side-card"><div class="sm-side-title"><div><span class="sm-eyebrow">RESUMO</span><h3>Próximas ações</h3></div></div><div id="sm-next-actions" class="sm-next-actions"></div></div>
+          <div class="sm-side-card sm-legend"><h3>Status</h3><div><i class="sm-dot sm-dot-green"></i> Aprovado</div><div><i class="sm-dot sm-dot-amber"></i> Pendente</div><div><i class="sm-dot sm-dot-gray"></i> Sem horário</div></div>
+        </aside>
+      </div>
+    </section>
   </main>
-  <div id="toast" class="hidden">📋 Informação copiada!</div>
+  <div id="sm-modal" class="sm-modal hidden" aria-hidden="true"><div class="sm-modal-box"><div class="sm-modal-head"><div><span class="sm-eyebrow">NOVA PROGRAMAÇÃO</span><h2>Programar rota</h2></div><button id="sm-close-modal" class="sm-modal-close" type="button">×</button></div><form id="sm-schedule-form" class="sm-form"><label>Rota<select id="sm-form-route" name="route" required></select></label><label>Base fixa<select id="sm-form-base" name="base"></select></label><label>Data<input id="sm-form-date" name="date" type="date" required></label><label>Turno<select name="shift"><option value="Manhã">Manhã</option><option value="Tarde">Tarde</option><option value="Noite">Noite</option></select></label><label>Horário inicial<input name="start" type="time" required></label><label>Horário final<input name="end" type="time" required></label><div class="sm-form-wide sm-driver-picker"><div class="sm-picker-head"><span>Motoristas desta programação</span><button id="sm-select-all-drivers" type="button" class="sm-text-button">Selecionar todos</button></div><div id="sm-form-drivers" class="sm-form-drivers"></div></div><label class="sm-form-wide">Observação<input name="note" placeholder="Ex.: retorno previsto, ponto de atenção..." maxlength="120"></label><div class="sm-form-actions"><button type="button" id="sm-cancel-modal" class="editor-btn">Cancelar</button><button type="submit" class="editor-btn primary">Salvar programação</button></div></form></div></div>
+  <div id="sm-driver-modal" class="sm-modal hidden" aria-hidden="true"><div class="sm-modal-box"><div class="sm-modal-head"><div><span class="sm-eyebrow">CADASTRO OPERACIONAL</span><h2>Editar motorista</h2></div><button id="sm-close-driver-modal" class="sm-modal-close" type="button">×</button></div><form id="sm-driver-form" class="sm-form"><input type="hidden" name="id"><label>Nome completo<input name="nome" required></label><label>Base fixa<input name="base" required></label><label>CPF<input name="cpf" placeholder="000.000.000-00"></label><label>CNH<input name="cnh"></label><label>Telefone<input name="telefone"></label><label>Placa do cavalo<input name="placa"></label><label>Placa da carreta<input name="carreta"></label><label>Origem da rota<input name="origem"></label><label>Destino da rota<input name="destino"></label><label class="sm-form-wide">Observações adicionais<input name="observacoes" placeholder="Informações complementares do motorista"></label><div class="sm-form-actions"><button type="button" id="sm-cancel-driver-modal" class="editor-btn">Cancelar</button><button type="submit" class="editor-btn primary">Salvar cadastro</button></div></form></div></div>
+  <div id="sm-bases-modal" class="sm-modal hidden" aria-hidden="true"><div class="sm-modal-box sm-bases-box"><div class="sm-modal-head"><div><span class="sm-eyebrow">ORGANIZAÇÃO FIXA</span><h2>Bases fixas</h2><p class="sm-modal-subtitle">Troque um motorista de base sem perder a alteração.</p></div><button id="sm-close-bases" class="sm-modal-close" type="button">×</button></div><div id="sm-bases-list" class="sm-bases-list"></div><form id="sm-transfer-form" class="sm-transfer-form"><strong>Transferir motorista</strong><div class="sm-transfer-grid"><select name="driverId" id="sm-transfer-driver" required></select><select name="targetBase" id="sm-transfer-base" required></select><input name="newBase" placeholder="ou adicionar nova base"></div><div class="sm-form-actions"><button type="submit" class="editor-btn primary">Salvar transferência</button></div></form></div></div>
+  <div id="sm-routes-modal" class="sm-modal hidden" aria-hidden="true"><div class="sm-modal-box sm-bases-box"><div class="sm-modal-head"><div><span class="sm-eyebrow">CONFIGURAÇÃO OPERACIONAL</span><h2>Nomes das rotas</h2><p class="sm-modal-subtitle">Edite apenas o nome exibido. A associação dos motoristas permanece correta.</p></div><button id="sm-close-routes" class="sm-modal-close" type="button">×</button></div><form id="sm-route-names-form"><div id="sm-route-names-list" class="sm-route-names-list"></div><div class="sm-form-actions"><button type="button" id="sm-cancel-routes" class="editor-btn">Cancelar</button><button type="submit" class="editor-btn primary">Salvar nomes das rotas</button></div></form></div></div>
+  <div id="toast" class="hidden"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="sm-imported-data.js"></script>
   <script src="sm-monitoramento.js"></script>
 </body>
 </html>
