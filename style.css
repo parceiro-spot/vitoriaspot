@@ -850,3 +850,31 @@ body {
 
 .sm-route-name-edit{border:1px solid #d8e6d4;border-radius:6px;background:#f7fbf5;color:#5a8b4e;padding:5px 6px;font:700 8px Montserrat;cursor:pointer;white-space:nowrap}
 .sm-route-name-edit:hover{background:#6da75a;color:#fff;border-color:#6da75a}
+
+/* Edição do motorista abre acima da janela Bases fixas */
+#sm-driver-modal{z-index:10001}
+.sm-base-driver .sm-edit-driver{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d5e5d0;border-radius:6px;background:#fff;color:#5a8b4e;font-size:14px;line-height:1;cursor:pointer}
+.sm-base-driver .sm-edit-driver:hover{background:#6da75a;color:#fff;border-color:#6da75a}
+
+/* SM Monitoramento — cadastro e motoristas sem rastreamento */
+.sm-bases-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 21px 0}
+.sm-bases-actions .editor-btn{min-height:32px}
+.sm-untracked-summary{margin:7px 0 3px;border:1px solid #f0b7b7;border-radius:7px;background:#fff0f0}
+.sm-untracked-summary button{width:100%;border:0;background:transparent;color:#b52f35;padding:8px 9px;text-align:left;font:800 8px Montserrat,sans-serif;letter-spacing:.2px;cursor:pointer}
+.sm-untracked-summary button:hover{background:#ffe3e3}
+.sm-untracked-list{margin:0 -2px 3px;padding:2px 7px 4px;border:1px solid #f0b7b7;border-top:0;border-radius:0 0 7px 7px;background:#fff7f7}
+.sm-untracked-driver{border-color:#f5dada!important}
+.sm-untracked-driver .sm-avatar{background:#ffe1e1;color:#b52f35}
+.sm-untracked-driver strong{color:#9f3035}
+.sm-untracked-driver small{color:#bd7070}
+@media(max-width:620px){.sm-bases-actions{padding:10px 12px 0}.sm-bases-actions .editor-btn{width:100%}}
+.sm-base-name-edit{display:flex;align-items:center;gap:4px;margin-top:4px}
+.sm-base-name-input{min-width:0;width:120px;height:26px;border:1px solid #cfe0ca;border-radius:6px;padding:0 7px;background:#fff;color:#2f4935;font:800 12px Montserrat,sans-serif}
+.sm-base-name-input:focus{outline:2px solid rgba(139,197,63,.3);border-color:#78a965}
+.sm-save-base-name{width:26px;height:26px;border:1px solid #cfe0ca;border-radius:6px;background:#f7fbf5;color:#5a8b4e;font:800 13px Montserrat;cursor:pointer}
+.sm-save-base-name:hover{background:#6da75a;border-color:#6da75a;color:#fff}
+.sm-base-name-input[readonly]{background:#f7fbf5;color:#416326;cursor:default}
+.sm-edit-base-name,.sm-save-base-name{height:26px;border:1px solid #cfe0ca;border-radius:6px;padding:0 7px;background:#fff;color:#5a8b4e;font:800 8px Montserrat;cursor:pointer;white-space:nowrap}
+.sm-edit-base-name:hover,.sm-save-base-name:hover{background:#6da75a;border-color:#6da75a;color:#fff}
+.sm-save-base-name{background:#eef7e9;color:#416326}
+@media(max-width:620px){.sm-base-name-edit{flex-wrap:wrap}.sm-base-name-input{width:100%}}
