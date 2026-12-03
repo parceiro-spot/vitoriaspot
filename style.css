@@ -807,3 +807,20 @@ body {
 .sm-schedule-box .sm-registration-form{position:relative;z-index:2;min-height:58px}
 .sm-schedule-box .sm-form-actions{position:sticky;z-index:5}
 @media(max-width:700px){.sm-schedule-box .sm-driver-picker{max-height:300px}.sm-schedule-box .sm-form-drivers{max-height:150px}.sm-schedule-box .sm-form-plates{max-height:90px}}
+
+/* Lista de motoristas por rota e visualização ampliada de bases */
+.sm-route-roster{margin:0 12px 10px;border:1px solid #e1ebe0;border-radius:10px;background:#fbfdfb;overflow:hidden}
+.sm-route-roster-head{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:#f1f8ef;border-bottom:1px solid #e4eee2;color:#4d7650;font-size:9px;font-weight:800;letter-spacing:.5px}
+.sm-route-roster-head small{font-size:9px;color:#829084;font-weight:600;letter-spacing:0}
+.sm-route-roster-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:3px 10px}
+.sm-roster-driver{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 0;border-bottom:1px solid #edf2ec}
+.sm-roster-driver>div{min-width:0;flex:1}
+.sm-roster-driver strong,.sm-roster-driver small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm-roster-driver strong{font-size:9px;color:#34483a}.sm-roster-driver small{font-size:8px;color:#879489;margin-top:2px}
+.sm-view-driver{border:1px solid #d5e5d0;border-radius:5px;background:#fff;color:#5b8d4e;padding:4px 5px;font:700 8px Montserrat;white-space:nowrap;cursor:pointer}
+.sm-view-driver:hover{background:#eaf7e6;border-color:#9fc691}
+.sm-route-roster-empty{padding:11px;color:#829084;font-size:10px}
+.sm-bases-box{width:min(940px,calc(100vw - 24px));max-width:940px;height:min(760px,calc(100vh - 24px));max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+.sm-bases-box .sm-modal-head{flex:0 0 auto}.sm-bases-box .sm-bases-list{flex:1;min-height:0;max-height:none;overflow:auto;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 21px}
+@media(max-width:900px){.sm-route-roster-list{grid-template-columns:1fr}.sm-bases-box .sm-bases-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.sm-bases-box{width:calc(100vw - 20px);height:calc(100vh - 20px)}.sm-bases-box .sm-bases-list{grid-template-columns:1fr;padding:12px}.sm-roster-driver{gap:5px}.sm-view-driver{font-size:7px}}
