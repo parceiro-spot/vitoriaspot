@@ -850,21 +850,3 @@ body {
 
 .sm-route-name-edit{border:1px solid #d8e6d4;border-radius:6px;background:#f7fbf5;color:#5a8b4e;padding:5px 6px;font:700 8px Montserrat;cursor:pointer;white-space:nowrap}
 .sm-route-name-edit:hover{background:#6da75a;color:#fff;border-color:#6da75a}
-
-/* Edição do motorista abre acima da janela Bases fixas */
-#sm-driver-modal{z-index:10001}
-.sm-base-driver .sm-edit-driver{display:grid;place-items:center;width:25px;height:25px;border:1px solid #d5e5d0;border-radius:6px;background:#fff;color:#5a8b4e;font-size:14px;line-height:1;cursor:pointer}
-.sm-base-driver .sm-edit-driver:hover{background:#6da75a;color:#fff;border-color:#6da75a}
-
-/* SM Monitoramento — cadastro e motoristas sem rastreamento */
-.sm-bases-actions{display:flex;justify-content:flex-end;gap:8px;padding:12px 21px 0}
-.sm-bases-actions .editor-btn{min-height:32px}
-.sm-untracked-summary{margin:7px 0 3px;border:1px solid #f0b7b7;border-radius:7px;background:#fff0f0}
-.sm-untracked-summary button{width:100%;border:0;background:transparent;color:#b52f35;padding:8px 9px;text-align:left;font:800 8px Montserrat,sans-serif;letter-spacing:.2px;cursor:pointer}
-.sm-untracked-summary button:hover{background:#ffe3e3}
-.sm-untracked-list{margin:0 -2px 3px;padding:2px 7px 4px;border:1px solid #f0b7b7;border-top:0;border-radius:0 0 7px 7px;background:#fff7f7}
-.sm-untracked-driver{border-color:#f5dada!important}
-.sm-untracked-driver .sm-avatar{background:#ffe1e1;color:#b52f35}
-.sm-untracked-driver strong{color:#9f3035}
-.sm-untracked-driver small{color:#bd7070}
-@media(max-width:620px){.sm-bases-actions{padding:10px 12px 0}.sm-bases-actions .editor-btn{width:100%}}
