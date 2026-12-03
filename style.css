@@ -878,3 +878,12 @@ body {
 .sm-edit-base-name:hover,.sm-save-base-name:hover{background:#6da75a;border-color:#6da75a;color:#fff}
 .sm-save-base-name{background:#eef7e9;color:#416326}
 @media(max-width:620px){.sm-base-name-edit{flex-wrap:wrap}.sm-base-name-input{width:100%}}
+/* Rolamento individual por base fixa */
+.sm-bases-box .sm-base-group{display:flex;flex-direction:column;min-height:0;height:340px}
+.sm-bases-box .sm-base-group-head{flex:0 0 auto}
+.sm-bases-box .sm-base-drivers{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#a9c98f #f1f6ef}
+.sm-bases-box .sm-base-drivers::-webkit-scrollbar{width:6px}
+.sm-bases-box .sm-base-drivers::-webkit-scrollbar-track{background:#f1f6ef;border-radius:6px}
+.sm-bases-box .sm-base-drivers::-webkit-scrollbar-thumb{background:#a9c98f;border-radius:6px}
+.sm-bases-box .sm-drop-hint{flex:0 0 auto}
+@media(max-width:620px){.sm-bases-box .sm-base-group{height:300px}}
