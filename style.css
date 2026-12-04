@@ -979,3 +979,11 @@ body {
 .sm-route-complete-btn.is-complete:hover{background:#dff2e3;border-color:#70b17d}
 .sm-review-complete-btn{font-size:8px;min-height:26px}
 @media(max-width:700px){.sm-route-complete-btn{font-size:7px;padding:5px 6px}.sm-review-complete-btn{font-size:7px}}
+
+
+/* Controles de ordenação do Review */
+.sm-route-order-btn{display:grid;place-items:center;width:26px;height:26px;border:1px solid #d9e7d5;border-radius:6px;background:#f7fbf5;color:#5b8d4e;font:900 14px Montserrat;cursor:pointer;line-height:1}
+.sm-route-order-btn:hover{background:#eaf7e6;border-color:#8fbd80;transform:translateY(-1px)}
+.sm-review-card[draggable="true"]{cursor:grab}
+.sm-review-card[draggable="true"]:active{cursor:grabbing}
+.sm-review-card[draggable="true"]:after{content:'Arraste este cartão para reorganizar';display:block;margin-top:8px;color:#8aa087;font:700 8px Montserrat;text-align:right}
