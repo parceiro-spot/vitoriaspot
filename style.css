@@ -987,3 +987,12 @@ body {
 .sm-review-card[draggable="true"]{cursor:grab}
 .sm-review-card[draggable="true"]:active{cursor:grabbing}
 .sm-review-card[draggable="true"]:after{content:'Arraste este cartão para reorganizar';display:block;margin-top:8px;color:#8aa087;font:700 8px Montserrat;text-align:right}
+
+
+/* Conclusão individual por motorista */
+.sm-driver-route-status{border:1px solid #e1c27b;border-radius:7px;background:#fff8e8;color:#98651f;padding:7px 8px;font:800 8px Montserrat,sans-serif;cursor:pointer;white-space:nowrap}
+.sm-driver-route-status:hover{background:#fff0cf;border-color:#d7a84c}
+.sm-driver-route-status.is-complete{border-color:#9acba3;background:#eaf7ed;color:#2e7c3d}
+.sm-review-driver-status{display:inline-flex;align-items:center;justify-content:center;margin-top:4px}
+.sm-review-detail{grid-template-columns:1.1fr 1.4fr 1fr 1fr 1.2fr!important;align-items:center}
+@media(max-width:700px){.sm-review-detail{grid-template-columns:1fr 1fr!important}.sm-driver-route-status{font-size:7px;padding:6px}.sm-review-driver-status{grid-column:1/-1;justify-self:start}}
