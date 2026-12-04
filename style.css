@@ -996,3 +996,25 @@ body {
 .sm-review-driver-status{display:inline-flex;align-items:center;justify-content:center;margin-top:4px}
 .sm-review-detail{grid-template-columns:1.1fr 1.4fr 1fr 1fr 1.2fr!important;align-items:center}
 @media(max-width:700px){.sm-review-detail{grid-template-columns:1fr 1fr!important}.sm-driver-route-status{font-size:7px;padding:6px}.sm-review-driver-status{grid-column:1/-1;justify-self:start}}
+
+
+/* Três estados individuais da rota */
+.sm-driver-route-statuses{display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.sm-driver-route-status{border:1px solid #d8e3d5;border-radius:6px;background:#f8fbf7;color:#718174;padding:6px 7px;font:800 7px Montserrat,sans-serif;cursor:pointer;white-space:nowrap}
+.sm-driver-route-status:hover{background:#eef7eb;border-color:#9abd90;color:#47704a}
+.sm-driver-route-status.is-selected{border-color:#d6a449;background:#fff0cf;color:#95601a;box-shadow:0 0 0 2px rgba(226,163,64,.08)}
+.sm-driver-route-status.is-selected.is-scheduled{border-color:#9ab8d8;background:#eaf3fb;color:#32658d}
+.sm-driver-route-status.is-selected.is-complete{border-color:#9acba3;background:#eaf7ed;color:#2e7c3d}
+.sm-review-driver-status{display:inline-flex;align-items:center;justify-content:center;margin-top:4px}
+@media(max-width:700px){.sm-driver-route-statuses{justify-content:flex-start}.sm-driver-route-status{font-size:6.5px;padding:5px 5px}.sm-review-driver-status{grid-column:1/-1;justify-self:start}}
+
+/* Nomes completos dos motoristas no Review e na rota do dia */
+.sm-review-detail{grid-template-columns:minmax(90px,1fr) minmax(150px,2.2fr) minmax(80px,1fr) minmax(70px,.9fr) minmax(150px,1.5fr)!important;align-items:start}
+.sm-review-detail>*{min-width:0}
+.sm-review-detail strong,.sm-review-detail span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+.sm-review-detail span:nth-child(2){font-size:9px;font-weight:800;color:#34483a}
+.sm-driver-name strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3}
+.sm-driver-name{min-width:145px}
+.sm-driver-row{align-items:flex-start}
+@media(max-width:900px){.sm-review-detail{grid-template-columns:1fr 1.8fr 1fr!important}.sm-review-detail .sm-driver-route-statuses{grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:700px){.sm-driver-name{min-width:120px}.sm-review-detail{grid-template-columns:1fr 1.5fr!important}}
