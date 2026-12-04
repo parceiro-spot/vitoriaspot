@@ -21,7 +21,7 @@ Abra `index.html` diretamente ou publique os três arquivos juntos. O armazename
 ## SM Monitoramento
 - O menu principal possui o acesso **SM MONITORAMENTO**.
 - Programações da mesma rota, data e base são mantidas como registros separados quando o turno é diferente: **MANHÃ**, **TARDE** ou **NOITE**. Assim, a programação da manhã não é sobrescrita pela da tarde.
-- O turno aparece no card da rota, no review/histórico da data, no checklist e no portfólio exportado. A data selecionada funciona como histórico: use os botões de navegação ou o campo de data para consultar programações anteriores.
+- O turno aparece no card da rota, no review/histórico da data, no checklist e no portfólio exportado. Cada turno tem o botão **EDITAR TURNO**; ele abre a programação completa já preenchida com base, motoristas, placas, horários, status e observação, sem misturar manhã e tarde. A data selecionada funciona como histórico: use os botões de navegação ou o campo de data para consultar programações anteriores.
 - O portfólio pode ser baixado em **PDF** e também como **foto PNG** do painel da data selecionada.
 
 ## Sinistro > DEMONSTRATIVO

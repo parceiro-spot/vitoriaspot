@@ -1020,3 +1020,17 @@ body {
 @media(max-width:700px){.sm-driver-name{min-width:120px}.sm-review-detail{grid-template-columns:1fr 1.5fr!important}}
 
 .sm-history-help{margin:6px 0 0;color:#6b7868;font-size:12px}.sm-heading-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* Os três status ficam neutros até que um deles seja selecionado. */
+.sm-driver-route-status,
+.sm-driver-route-status.is-complete{background:rgba(255,255,255,.48);border-color:rgba(188,204,188,.62);color:#879388;box-shadow:none}
+.sm-driver-route-status:hover:not(.is-selected){background:rgba(239,247,236,.72);border-color:rgba(145,183,137,.72);color:#5f7863}
+.sm-driver-route-status.is-selected{border-color:#d6a449;background:#fff0cf;color:#95601a;box-shadow:0 0 0 2px rgba(226,163,64,.08)}
+.sm-driver-route-status.is-selected.is-scheduled{border-color:#9ab8d8;background:#eaf3fb;color:#32658d}
+.sm-driver-route-status.is-selected.is-complete{border-color:#9acba3;background:#eaf7ed;color:#2e7c3d}
+
+/* Edição individual da programação de cada turno. */
+.sm-shift-edit{margin-left:8px;padding:3px 6px;border:1px solid #b9cbb6;border-radius:5px;background:rgba(255,255,255,.72);color:#5f7863;font:800 7px Montserrat,sans-serif;cursor:pointer;vertical-align:middle}
+.sm-shift-edit:hover{background:#eaf7ed;border-color:#8fbc87;color:#3e6d46}
+.sm-review-shift-link{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.sm-review-shift-link .sm-shift-edit{margin-left:2px;padding:2px 5px}
