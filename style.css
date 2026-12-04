@@ -970,3 +970,12 @@ body {
 .sm-route-drop-target{outline:3px dashed #8bc53f;outline-offset:3px;background:#f4faef!important}
 .sm-route-card[draggable="true"]:before{content:'↕  arraste para organizar';display:block;padding:5px 12px;background:#f7fbf5;color:#6b9460;font:800 8px Montserrat;letter-spacing:.2px;text-align:right}
 @media(max-width:700px){.sm-route-card[draggable="true"]:before{font-size:7px}}
+
+
+/* Status de execução da rota */
+.sm-route-complete-btn{border:1px solid #e3c27a;border-radius:7px;background:#fff8e8;color:#9a641c;padding:6px 8px;font:800 8px Montserrat,sans-serif;cursor:pointer;white-space:nowrap}
+.sm-route-complete-btn:hover{background:#fff0cf;border-color:#dcae4f}
+.sm-route-complete-btn.is-complete{border-color:#9bcea4;background:#eaf7ed;color:#2d7b3e}
+.sm-route-complete-btn.is-complete:hover{background:#dff2e3;border-color:#70b17d}
+.sm-review-complete-btn{font-size:8px;min-height:26px}
+@media(max-width:700px){.sm-route-complete-btn{font-size:7px;padding:5px 6px}.sm-review-complete-btn{font-size:7px}}
