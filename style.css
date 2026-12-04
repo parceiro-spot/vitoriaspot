@@ -1018,3 +1018,5 @@ body {
 .sm-driver-row{align-items:flex-start}
 @media(max-width:900px){.sm-review-detail{grid-template-columns:1fr 1.8fr 1fr!important}.sm-review-detail .sm-driver-route-statuses{grid-column:1/-1;justify-content:flex-start}}
 @media(max-width:700px){.sm-driver-name{min-width:120px}.sm-review-detail{grid-template-columns:1fr 1.5fr!important}}
+
+.sm-history-help{margin:6px 0 0;color:#6b7868;font-size:12px}.sm-heading-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}

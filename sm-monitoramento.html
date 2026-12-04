@@ -22,7 +22,7 @@
           <p>Programação diária de rotas, motoristas e checklist de acompanhamento.</p>
         </div>
         <div class="sm-date-panel">
-          <label for="sm-date">Data da operação</label>
+          <label for="sm-date">Histórico / data da operação</label>
           <div class="sm-date-row"><button id="sm-prev-day" class="sm-icon-btn" type="button" aria-label="Dia anterior">‹</button><input id="sm-date" type="date"><button id="sm-next-day" class="sm-icon-btn" type="button" aria-label="Próximo dia">›</button></div>
           <strong id="sm-date-label">Hoje</strong>
         </div>
@@ -32,7 +32,7 @@
 
       <div class="sm-page-grid">
         <section class="sm-main-column">
-          <div class="sm-section-heading"><div><span class="sm-eyebrow">VISÃO DO DIA</span><h2 id="sm-review-title">Review das rotas de hoje</h2></div><button id="sm-export-pdf" class="editor-btn primary" type="button">↓ Baixar portfólio em PDF</button></div>
+          <div class="sm-section-heading"><div><span class="sm-eyebrow">HISTÓRICO · VISÃO DO DIA</span><h2 id="sm-review-title">Review das rotas de hoje</h2><p class="sm-history-help">Manhã e tarde ficam salvas separadamente, inclusive quando usam a mesma base.</p></div><div class="sm-heading-actions"><button id="sm-export-pdf" class="editor-btn primary" type="button">↓ Baixar portfólio em PDF</button><button id="sm-export-image" class="editor-btn" type="button">▣ Baixar portfólio em foto</button></div></div>
           <div id="sm-day-review" class="sm-day-review"></div>
 
           <div class="sm-section-heading sm-routes-heading"><div><span class="sm-eyebrow">CADASTRO POR ROTA</span><h2>Rotas e motoristas</h2></div><div class="sm-heading-actions"><button id="sm-add-schedule-btn" class="editor-btn primary" type="button">+ Programar rota</button><label class="editor-btn sm-import-btn" for="sm-import-file">⇧ Importar planilha</label><input id="sm-import-file" type="file" accept=".xlsx,.xls,.csv" hidden></div></div>
@@ -60,6 +60,7 @@
   <div id="toast" class="hidden"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="sm-imported-data.js"></script>
   <script src="sm-monitoramento.js"></script>
 </body>

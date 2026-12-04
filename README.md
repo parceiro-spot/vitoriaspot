@@ -18,6 +18,12 @@ Abra `index.html` diretamente ou publique os três arquivos juntos. O armazename
 - Cidade/UF, CEP, causa e qualquer outro campo podem ser corrigidos manualmente nos campos editáveis antes de clicar em **Gerar aviso**.
 - O texto final também é editável e pode ser copiado pelo botão **Copiar aviso**.
 
+## SM Monitoramento
+- O menu principal possui o acesso **SM MONITORAMENTO**.
+- Programações da mesma rota, data e base são mantidas como registros separados quando o turno é diferente: **MANHÃ**, **TARDE** ou **NOITE**. Assim, a programação da manhã não é sobrescrita pela da tarde.
+- O turno aparece no card da rota, no review/histórico da data, no checklist e no portfólio exportado. A data selecionada funciona como histórico: use os botões de navegação ou o campo de data para consultar programações anteriores.
+- O portfólio pode ser baixado em **PDF** e também como **foto PNG** do painel da data selecionada.
+
 ## Sinistro > DEMONSTRATIVO
 - Arraste várias notas fiscais (DANFE em PDF) de uma vez. O **nome do arquivo é o ID** (ex.: `48054508351_17.pdf`).
 - O demonstrativo é montado automaticamente no mesmo formato da planilha modelo (SHP_SHIPMENT_ID, TMS_DATA_FISCAL_NFE, NF, ITEM, QUANTIDADE ITEM, VALOR, STATUS). O valor é sempre o **VALOR TOTAL DA NOTA**.
