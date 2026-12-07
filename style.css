@@ -898,7 +898,7 @@ body {
 .game-picker-label{font-size:10px;font-weight:800;letter-spacing:.9px;color:#637365;margin-right:3px}
 .game-picker-btn{border:1px solid #d7e4d4;border-radius:8px;background:#f7fbf5;color:#496347;padding:8px 11px;font:800 10px Montserrat,sans-serif;cursor:pointer;transition:.16s}
 .game-picker-btn:hover{border-color:#8bc53f;background:#eef8e9;transform:translateY(-1px)}
-.game-picker-btn.active{border-color:#6fa653;background:#8bc53f;color:#17301b;box-shadow:0 4px 10px rgba(91,145,66,.2)}
+.game-picker-btn[data-game="tetris"]{border-color:#c7a6ef;color:#65429b;background:#fbf8ff}.game-picker-btn.active{border-color:#6fa653;background:#8bc53f;color:#17301b;box-shadow:0 4px 10px rgba(91,145,66,.2)}
 .game-panel.hidden{display:none!important}
 #game-container.game-panel{position:relative}
 .game-container{position:relative;width:100%;max-width:800px;margin:0 auto;border:3px solid #111827;border-radius:12px;overflow:hidden;background:#111827;box-shadow:0 10px 25px rgba(0,0,0,.08)}
@@ -910,3 +910,9 @@ body {
 .arcade-game-over span{font-size:12px;color:#e5eee2}
 .arcade-game-over button{border:0;border-radius:8px;background:#8bc53f;color:#17301b;padding:9px 14px;font:800 10px Montserrat,sans-serif;cursor:pointer}
 @media(max-width:620px){.game-picker{align-items:stretch}.game-picker-label{width:100%;text-align:center}.game-picker-btn{flex:1;min-width:0;padding:8px 5px;font-size:8px}.arcade-hud{font-size:9px}}
+
+/* Renderização nítida dos jogos em telas Retina/alta densidade */
+.game-container canvas{image-rendering:auto;-webkit-font-smoothing:antialiased;backface-visibility:hidden;}
+
+/* acabamento arcade */
+.game-picker{position:relative}.game-picker:before{content:'ARCADE';position:absolute;left:12px;top:-9px;background:#8bc53f;color:#17301b;border-radius:5px;padding:2px 6px;font-size:8px;font-weight:900;letter-spacing:1px}.game-picker-label{font-weight:900}
