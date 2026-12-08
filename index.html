@@ -86,6 +86,7 @@
         <button class="menu-btn" onclick="openSection('info')">📋 INFOS ADICIONAIS</button>
         <button class="menu-btn" onclick="openSection('pnr')">📝 PNR</button>
         <button class="menu-btn" onclick="openSection('reunioes')">📅 REUNIÕES</button>
+        <button class="menu-btn" onclick="openSection('anotacoes')">🗒️ ANOTAÇÕES</button>
         <a class="menu-btn sm-menu-btn" href="sm-monitoramento.html">📡 SM MONITORAMENTO</a>
       </nav>
     </div>
@@ -924,6 +925,46 @@ Estimativa do Prejuízo: VALOR DO SINISTRO.</p>
     <div class="sm-add-card"><div><span class="sm-eyebrow">CADASTRO RÁPIDO</span><h3>Adicionar motorista</h3><p>Preencha os dados de quem ainda não fez o rastreamento. Ele ficará salvo nesta aba neste navegador.</p></div><form id="sm-add-form" class="sm-add-form"><input name="nome" required placeholder="Nome completo"><input name="base" required placeholder="Base (ex.: ERJ11)"><input name="placa" placeholder="Placa"><input name="cnh" placeholder="CNH"><input name="telefone" placeholder="Telefone"><input name="origem" placeholder="Origem da rota"><input name="destino" placeholder="Destino da rota"><button class="editor-btn primary" type="submit">+ Adicionar à lista</button></form></div>
   </div>
 
+  <!-- SEÇÃO ANOTAÇÕES -->
+  <div id="anotacoes" class="section hidden">
+    <div class="section-header">
+      <h2>🗒️ ANOTAÇÕES</h2>
+    </div>
+    <div class="card notes-card">
+      <h3 id="notes-form-title">Nova anotação</h3>
+      <form id="notes-form" autocomplete="off">
+        <div class="notes-row">
+          <div class="notes-emoji-box">
+            <label>Ícone (emoji)</label>
+            <button type="button" id="notes-emoji-btn" class="notes-emoji-current" title="Escolher emoji" aria-haspopup="true" aria-expanded="false">📝</button>
+          </div>
+          <label class="notes-title-box">Título
+            <input type="text" id="notes-title" maxlength="120" placeholder="Ex: Reunião com a base, Senha do portal, Lembrete...">
+          </label>
+        </div>
+        <div id="notes-emoji-panel" class="notes-emoji-panel hidden">
+          <div id="notes-emoji-grid" class="notes-emoji-grid"></div>
+          <label class="notes-emoji-custom">Outro emoji <input type="text" id="notes-emoji-custom" maxlength="8" placeholder="Cole ou digite aqui (Win + . / Ctrl+Cmd+Espaço)"></label>
+        </div>
+        <label class="notes-text-box">Anotações
+          <textarea id="notes-text" rows="6" placeholder="Escreva aqui o que você precisa lembrar..."></textarea>
+        </label>
+        <div class="manual-toolbar notes-actions">
+          <button type="submit" class="editor-btn primary" id="notes-save">💾 Salvar anotação</button>
+          <button type="button" class="editor-btn hidden" id="notes-cancel">Cancelar edição</button>
+          <span class="save-state" id="notes-state"></span>
+        </div>
+      </form>
+    </div>
+    <div class="card notes-card">
+      <div class="notes-list-head">
+        <h3>Minhas anotações <span id="notes-count" class="notes-count">0</span></h3>
+        <input type="search" id="notes-search" placeholder="🔎 Buscar por título ou texto">
+      </div>
+      <div id="notes-list" class="notes-list"></div>
+    </div>
+  </div>
+
   <!-- TOAST DE CÓPIA -->
   <div id="toast" class="hidden">📋 Texto copiado!</div>
 
@@ -942,5 +983,6 @@ Estimativa do Prejuízo: VALOR DO SINISTRO.</p>
   <script src="mascote.js"></script>
   <script src="sinistro-registro.js"></script>
   <script src="sm-monitoramento.js"></script>
+  <script src="anotacoes.js"></script>
 </body>
 </html>

@@ -623,7 +623,7 @@ function restartGame() {
 // ===== NAVEGAÇÃO ROBUSTA =====
 // Mantém as seções acessíveis mesmo quando o arquivo é aberto localmente ou após F5.
 (function hardenNavigation(){
-  const validSections=new Set(['pacotes','profarma','sinistro','info','pnr','reunioes']);
+  const validSections=new Set(['pacotes','profarma','sinistro','info','pnr','reunioes','anotacoes']);
   const originalOpenSection=window.openSection;
   window.openSection=function(sectionId){
     const id=String(sectionId||'');
