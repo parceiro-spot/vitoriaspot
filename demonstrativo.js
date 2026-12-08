@@ -91,11 +91,18 @@
   // Mantém somente o nome comercial do produto. DANFEs novos misturam na
   // mesma linha descrição, CFOP/CST, IBS/CBS, xPed e tributos.
   function productDescription(s) {
-    var t = cleanDescription(s)
-      .replace(/^C(?:Ó|O)D(?:IGO)?\s*:?\s*/i, '')
-      .replace(/^\(?\d+(?:[.\-]\d+)?\)?\s*/, '');
-    // O primeiro marcador fiscal encerra o nome do produto; o restante não é descrição.
-    t = t.replace(/\s+(?:(?:CST|CFOP|NCM|IBS(?:\/CBS)?|CBS|ICMS|IPI|ISS(?:QN)?|xPed|XPED|cClassTrib|TOTAL|TRIBUTOS|VALOR\s+APROXIMADO)\b)\s*:?.*$/i, '');
+    var t = cleanDescription(s);
+    // Remove o prefixo CÓD/COD/CÓDIGO e o valor do código, inclusive
+    // códigos alfanuméricos: MLB..., EMB..., REF..., 50-BL... etc.
+    t = t.replace(/^C(?:Ó|O)D(?:IGO)?\s*:?\s*[^\s]+\s*/i, '');
+    // Alguns emissores deixam o código sem o rótulo no começo da linha.
+    t = t.replace(/^\(?\d+(?:[.\-]\d+)?\)?\s+/, '');
+    // Remove código colado antes do nome (ex.: EMB18WR6K Luminária, MLB... Barbie).
+    t = t.replace(/^(?=[A-Z0-9_-]*\d)[A-Z0-9]+(?:[-_][A-Z0-9]+)*\s+(?=[A-ZÀ-Ý])/i, '');
+    // Corta no primeiro marcador fiscal/rodapé, sem levar tributos ou dados adicionais.
+    t = t.replace(/\s+(?:(?:CST|CFOP|NCM|IBS(?:\/CBS)?|CBS|ICMS|IPI|ISS(?:QN)?|xPed|XPED|cClassTrib|TOTAL|TRIBUTOS|VALOR\s+APROXIMADO|DADOS\s+ADICIONAIS|INFORMA(?:ÇÕES|COES)\s+COMPLEMENTARES|RESERVADO\s+AO\s+FISCO|s_\d+)\b)\s*:?.*$/i, '');
+    // Remove identificadores técnicos que aparecem em uma linha isolada.
+    if (/^s_\d+$/i.test(t) || /^MLB\d+(?:[_-]\d+)*$/i.test(t) || /^EMB[A-Z0-9_-]+$/i.test(t)) return '';
     return cleanDescription(t).replace(/[,:;\-]+$/, '').trim();
   }
 
@@ -184,7 +191,7 @@
           var n = norm(t);
           return t && !/^COD\s*:/.test(n) && !/^NCM\s*:/.test(n) && !/^(XPED|XPED)\s*:/.test(n) &&
             !/^TOTAL\b/.test(n) && !/^APROXIMADO\b/.test(n) && !/^TRIBUTOS\b/.test(n) &&
-            !/^VALOR\s+APROXIMADO/.test(n) && !/^QUANT(?:IDADE)?\s*:/.test(n) && !/^UN\s*:/.test(n);
+            !/^VALOR\s+APROXIMADO/.test(n) && !/^S_\d+$/i.test(n) && !/^QUANT(?:IDADE)?\s*:/.test(n) && !/^UN\s*:/.test(n);
         });
         return productDescription([prefix].concat(lines.map(function (line) { return productDescription(line); }).filter(Boolean)).join(' '));
       });
