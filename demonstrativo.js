@@ -163,10 +163,12 @@
       var parsedBlocks = codeBlocks.map(function (a, k) {
         var yMax = a.y + 3, yMin = k + 1 < codeBlocks.length ? codeBlocks[k + 1].y + 3 : -Infinity;
         var block = items.filter(function (i) { return i.y <= yMax && i.y > yMin; });
-        var prefix = cleanDescription(String(a.s || '').replace(/^COD\s*:/i, ''));
-        // Nunca levar o marcador CÓD nem o número do produto para a descrição.
-        // Se o nome vier na mesma linha, ele aparece depois do código numérico.
-        prefix = prefix.replace(/^\d+(?:[.\-]\d+)?\s*/, '').trim();
+        var prefix = cleanDescription(String(a.s || '').replace(/^\s*C(?:Ó|O)D(?:IGO)?\s*:?\s*/i, ''));
+        // Nunca levar CÓD/COD/CÓDIGO nem códigos numéricos para a descrição.
+        // Remove o código principal e todos os complementares numéricos entre parênteses.
+        while (/^\d+(?:[.\-]\d+)?\s*/.test(prefix) || /^\(\s*\d+(?:[.\-]\d+)?\s*\)\s*/.test(prefix)) {
+          prefix = prefix.replace(/^\d+(?:[.\-]\d+)?\s*/, '').replace(/^\(\s*\d+(?:[.\-]\d+)?\s*\)\s*/, '').trim();
+        }
         var lines = groupLines(block).map(function (l) { return cleanDescription(l.text); }).filter(function (t) {
           var n = norm(t);
           return t && !/^COD\s*:/.test(n) && !/^NCM\s*:/.test(n) && !/^(XPED|XPED)\s*:/.test(n) &&
