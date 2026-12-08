@@ -164,9 +164,9 @@
         var yMax = a.y + 3, yMin = k + 1 < codeBlocks.length ? codeBlocks[k + 1].y + 3 : -Infinity;
         var block = items.filter(function (i) { return i.y <= yMax && i.y > yMin; });
         var prefix = cleanDescription(String(a.s || '').replace(/^COD\s*:/i, ''));
-        // Em alguns DANFEs, CÓD: recebe o nome/cor do produto em vez do código numérico.
-        // Preserve esse trecho; descarte apenas quando for um código puramente numérico.
-        if (/^\d+(?:[.\-]\d+)*$/.test(prefix)) prefix = '';
+        // Nunca levar o marcador CÓD nem o número do produto para a descrição.
+        // Se o nome vier na mesma linha, ele aparece depois do código numérico.
+        prefix = prefix.replace(/^\d+(?:[.\-]\d+)?\s*/, '').trim();
         var lines = groupLines(block).map(function (l) { return cleanDescription(l.text); }).filter(function (t) {
           var n = norm(t);
           return t && !/^COD\s*:/.test(n) && !/^NCM\s*:/.test(n) && !/^(XPED|XPED)\s*:/.test(n) &&
