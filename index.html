@@ -38,9 +38,16 @@
       <p class="sub-title">PARCEIRO SPOT - ASSISTENTE DE RISCO</p>
     </header>
 
-    <!-- JOGO DO CAMINHÃO -->
+    <!-- CENTRAL DE JOGOS -->
     <div id="game-wrapper">
-      <div id="game-container">
+      <div id="game-picker" class="game-picker" role="tablist" aria-label="Escolher jogo">
+        <span class="game-picker-label">ARCADE • ESCOLHA O JOGO</span>
+        <button type="button" class="game-picker-btn active" data-game="car" role="tab" aria-selected="true">🚚 CARRO PULANDO</button>
+        <button type="button" class="game-picker-btn" data-game="snake" role="tab" aria-selected="false">🐍 SNAKE / COBRINHA</button>
+        <button type="button" class="game-picker-btn" data-game="pacman" role="tab" aria-selected="false">📦 PAC-MAN</button>
+        <button type="button" class="game-picker-btn" data-game="tetris" role="tab" aria-selected="false">🧱 TETRIS</button>
+      </div>
+      <div id="game-container" class="game-panel">
         <canvas id="gameCanvas" width="800" height="200"></canvas>
         <div id="game-ui">
           <div id="score">LVL 1  HI 00000  00000</div>
@@ -49,7 +56,21 @@
             <button id="restart-btn" onclick="restartGame()">RECOMEÇAR</button>
           </div>
         </div>
-        </div>
+      </div>
+      <div id="snake-game-container" class="game-container game-panel hidden" aria-hidden="true">
+        <canvas id="snakeCanvas" width="800" height="360"></canvas>
+        <div class="arcade-hud"><span id="snake-score">PONTOS 00000</span><span id="snake-level">NÍVEL 1</span><span>SETAS / WASD</span></div>
+        <div id="snake-game-over" class="arcade-game-over hidden"><strong>SNAKE PAROU</strong><span id="snake-final-score">PONTOS 00000</span><button type="button" data-restart-game="snake">RECOMEÇAR</button></div>
+      </div>
+      <div id="tetris-game-container" class="game-container game-panel hidden" aria-hidden="true">
+        <canvas id="tetrisCanvas" width="300" height="600"></canvas>
+        <div class="arcade-hud"><span id="tetris-score">PONTOS 00000</span><span id="tetris-lines">LINHAS 0</span></div>
+        <div id="tetris-game-over" class="arcade-game-over hidden"><strong>TETRIS PAROU</strong><span id="tetris-final-score">PONTOS 00000</span><button type="button" data-restart-game="tetris">RECOMEÇAR</button></div>
+      </div>
+      <div id="pacman-game-container" class="game-container game-panel hidden" aria-hidden="true">
+        <canvas id="pacmanCanvas" width="784" height="588"></canvas>
+        <div class="arcade-hud"><span id="pacman-score">PONTOS 00000</span><span id="pacman-level">NÍVEL 1</span><span id="pacman-lives">VIDAS 3</span></div>
+        <div id="pacman-game-over" class="arcade-game-over hidden"><strong id="pacman-result">PAC-MAN</strong><span id="pacman-final-score">PONTOS 00000</span><button type="button" data-restart-game="pacman">RECOMEÇAR</button></div>
       </div>
     </div>
   </div>
@@ -914,6 +935,7 @@ Estimativa do Prejuízo: VALOR DO SINISTRO.</p>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="script.js"></script>
+  <script src="games.js?v=attached-arcade-20261208"></script>
   <script src="demonstrativo.js"></script>
   <script src="pdftools.js"></script>
   <script src="vehicle-art.js"></script>

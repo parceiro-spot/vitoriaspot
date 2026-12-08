@@ -169,6 +169,7 @@ function showTab(tabId, btn) {
 
 function toggleMenu() {
   // Som de clique removido
+  if (window.ArcadeGames) window.ArcadeGames.pause();
   const menu = document.getElementById('menu-overlay');
   if (menu) {
     const isHidden = menu.classList.contains('hidden');
@@ -179,7 +180,8 @@ function toggleMenu() {
       menu.classList.add('hidden');
       const activeSection = document.querySelector('.section:not(.hidden)');
       if (!activeSection) {
-        Game.resume();
+        if (window.ArcadeGames) window.ArcadeGames.resume();
+        else Game.resume();
       }
     }
   }
@@ -193,6 +195,7 @@ function closeMenu(event) {
 
 function goToMain() {
   // Som de clique removido
+  if (window.ArcadeGames) window.ArcadeGames.resume();
   hideAllSections();
   document.getElementById('menu-overlay').classList.add('hidden');
   Game.resume();
@@ -200,6 +203,7 @@ function goToMain() {
 
 function goToMenu() {
   // Som de clique removido
+  if (window.ArcadeGames) window.ArcadeGames.pause();
   hideAllSections();
   document.getElementById('menu-overlay').classList.remove('hidden');
   Game.pause();
@@ -207,6 +211,7 @@ function goToMenu() {
 
 function openSection(sectionId) {
   // Som de clique removido
+  if (window.ArcadeGames) window.ArcadeGames.pause();
   Game.pause();
   
   hideAllSections();

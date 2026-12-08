@@ -88,6 +88,17 @@
     return String(s || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
   }
 
+  // Mantém somente o nome comercial do produto. DANFEs novos misturam na
+  // mesma linha descrição, CFOP/CST, IBS/CBS, xPed e tributos.
+  function productDescription(s) {
+    var t = cleanDescription(s)
+      .replace(/^C(?:Ó|O)D(?:IGO)?\s*:?\s*/i, '')
+      .replace(/^\(?\d+(?:[.\-]\d+)?\)?\s*/, '');
+    // O primeiro marcador fiscal encerra o nome do produto; o restante não é descrição.
+    t = t.replace(/\s+(?:(?:CST|CFOP|NCM|IBS(?:\/CBS)?|CBS|ICMS|IPI|ISS(?:QN)?|xPed|XPED|cClassTrib|TOTAL|TRIBUTOS|VALOR\s+APROXIMADO)\b)\s*:?.*$/i, '');
+    return cleanDescription(t).replace(/[,:;\-]+$/, '').trim();
+  }
+
   /* ------------------------------------------------------------------ */
   /*  Leitura do DANFE (a partir dos itens de texto com posição)         */
   /*  pages = [{ items:[{s,x,y,w}], width }]                             */
@@ -140,7 +151,7 @@
     // 3) itens
     var itens = readItens(items, find, review);
     out.itens = itens || [];
-    out.item = itens ? cleanDescription(itens[0].desc) : '';
+    out.item = itens ? productDescription(itens[0].desc) : '';
     out.qtd = 1; // quantidade padrão do demonstrativo
     if (itens && itens.length > 1) out.warnings.push('nota com ' + itens.length + ' itens — foi copiada só a descrição do 1º item (quantidade 1)');
     if (pages.length > 1) out.warnings.push('nota com ' + pages.length + ' páginas — só a 1ª página foi lida para os itens; confira');
@@ -175,7 +186,7 @@
             !/^TOTAL\b/.test(n) && !/^APROXIMADO\b/.test(n) && !/^TRIBUTOS\b/.test(n) &&
             !/^VALOR\s+APROXIMADO/.test(n) && !/^QUANT(?:IDADE)?\s*:/.test(n) && !/^UN\s*:/.test(n);
         });
-        return cleanDescription([prefix].concat(lines).join(' '));
+        return productDescription([prefix].concat(lines.map(function (line) { return productDescription(line); }).filter(Boolean)).join(' '));
       });
       if (parsedBlocks.every(Boolean)) return parsedBlocks.map(function (d) { return { desc: d, qtd: 1 }; });
     }
@@ -190,14 +201,14 @@
       var descsB = ancB.map(function (a, k) {
         var yMax = a.y + 3, yMin = k + 1 < ancB.length ? ancB[k + 1].y + 3 : -Infinity;
         var bloco = areaB.filter(function (i) { return i.y <= yMax && i.y > yMin; });
-        return groupLines(bloco).map(function (l) { return cleanDescription(l.text); }).filter(function (t) {
+        return groupLines(bloco).map(function (l) { return productDescription(l.text); }).filter(function (t) {
           var n = norm(t);
           return t && !/^COD\s*:/.test(n) && !/^NCM\s*:/.test(n) && !/^(REFERENCIA|REF)\s*:/.test(n) &&
             !/^(EAN|GTIN|SKU)\b/.test(n) && !/^[A-Z]_\d{6,}$/.test(n);
         }).join(' ').trim();
       });
       for (var q = 0; q < descsB.length; q++) if (!descsB[q]) return fail('descrição do item ' + (q + 1) + ' não encontrada');
-      return descsB.map(function (d) { return { desc: cleanDescription(d), qtd: 1 }; });
+      return descsB.map(function (d) { return { desc: productDescription(d), qtd: 1 }; });
     }
 
     // layout clássico: colunas CÓDIGO | DESCRIÇÃO | NCM/SH | CST | CFOP | UN | QTD ...
@@ -223,7 +234,7 @@
     });
     for (var r = 0; r < rows.length; r++) {
       rows[r].parts.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
-      rows[r].desc = cleanDescription(rows[r].parts.map(function (p) { return p.s; }).join(' '));
+      rows[r].desc = productDescription(rows[r].parts.map(function (p) { return p.s; }).join(' '));
       if (!rows[r].desc) return fail('descrição do item ' + (r + 1) + ' não encontrada');
     }
     return rows.map(function (x) { return { desc: x.desc, qtd: 1 }; });
