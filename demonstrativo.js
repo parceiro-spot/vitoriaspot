@@ -93,7 +93,7 @@
   /*  pages = [{ items:[{s,x,y,w}], width }]                             */
   /* ------------------------------------------------------------------ */
   function parseDanfe(pages) {
-    var out = { ok: false, errors: [], warnings: [] };
+    var out = { ok: false, errors: [], warnings: [], pages: pages.length };
     var total = pages.reduce(function (n, p) { return n + p.items.length; }, 0);
     if (!total) { out.errors.push('PDF sem texto selecionável (imagem/escaneado)'); return out; }
 
@@ -154,6 +154,25 @@
     var hDesc = find(/^DESCRI.*PRODUTO/)[0];
     var hCstCfop = find(/^CST \/ CFOP/)[0];
     var fail = function (m) { review.push(m); return null; };
+
+    // Novo layout sem cabeçalho tradicional: CÓD: + descrição em uma ou mais linhas + NCM.
+    // Exemplo: CÓD: 789... / Incenso Nirvana - Linha Premium / Fragrancia:Canela / xPed... / NCM...
+    var codeBlocks = items.filter(function (i) { return /^COD\s*:/.test(norm(i.s)); }).sort(function (a, b) { return b.y - a.y; });
+    var ncmMarks = items.filter(function (i) { return /^NCM\s*:/.test(norm(i.s)); });
+    if (codeBlocks.length && ncmMarks.length) {
+      var parsedBlocks = codeBlocks.map(function (a, k) {
+        var yMax = a.y + 3, yMin = k + 1 < codeBlocks.length ? codeBlocks[k + 1].y + 3 : -Infinity;
+        var block = items.filter(function (i) { return i.y <= yMax && i.y > yMin; });
+        var lines = groupLines(block).map(function (l) { return cleanDescription(l.text); }).filter(function (t) {
+          var n = norm(t);
+          return t && !/^COD\s*:/.test(n) && !/^NCM\s*:/.test(n) && !/^(XPED|XPED)\s*:/.test(n) &&
+            !/^TOTAL\b/.test(n) && !/^APROXIMADO\b/.test(n) && !/^TRIBUTOS\b/.test(n) &&
+            !/^VALOR\s+APROXIMADO/.test(n) && !/^QUANT(?:IDADE)?\s*:/.test(n) && !/^UN\s*:/.test(n);
+        });
+        return cleanDescription(lines.join(' '));
+      });
+      if (parsedBlocks.every(Boolean)) return parsedBlocks.map(function (d) { return { desc: d, qtd: 1 }; });
+    }
 
     if (hDesc && hCstCfop) {                       // layout novo (IBS/CBS): cada item é um bloco que começa em "CÓD:"
       var issqnB = find(/CALCULO DO ISSQN|^DADOS ADICIONAIS/).filter(function (i) { return i.y < hDesc.y; }).sort(function (x, y) { return y.y - x.y; })[0];
@@ -226,7 +245,7 @@
     return n > 0 ? n : null;
   }
   function detRow(e, papel, id) {
-    return { papel: papel, id: id, file: e.fileName, nf: e.res.nf, chave: formatChave(e.res.chave), item: e.res.item, valor: e.res.valor };
+    return { papel: papel, id: id, file: e.fileName, fileObj: e.file, pages: e.res && e.res.pages || 1, nf: e.res.nf, chave: formatChave(e.res.chave), item: e.res.item, valor: e.res.valor };
   }
   function assemble(entries) {
     var alerts = [], good = [];
@@ -245,7 +264,7 @@
         alerts.push({
           type: 'revisar', id: e.baseId, file: e.fileName, key: e.key, include: inc, missing: { item: !item, valor: valor == null },
           item: item, valor: valor,
-          details: { kind: 'revisar', title: 'Nota para revisar — ' + e.baseId, rows: [{ papel: inc ? 'Incluída (padrão)' : 'Não incluída', id: e.baseId, file: e.fileName, nf: e.res.nf, chave: formatChave(e.res.chave), item: item, valor: valor, motivo: e.res.review.join('; ') }] },
+          details: { kind: 'revisar', title: 'Nota para revisar — ' + e.baseId, rows: [{ papel: inc ? 'Incluída (padrão)' : 'Não incluída', id: e.baseId, file: e.fileName, fileObj: e.file, pages: e.res.pages || 1, nf: e.res.nf, chave: formatChave(e.res.chave), item: item, valor: valor, motivo: e.res.review.join('; ') }] },
           text: 'Layout diferente do padrão — conferir. ' + e.res.review.join('; ') + '.' + (falta.length ? ' Faltou ler: ' + falta.join(' e ') + ' (preencha abaixo).' : ' Os dados foram lidos, mas confira.')
         });
         if (inc) {
@@ -269,7 +288,7 @@
         alerts.push({
           type: 'erro', id: e.baseId, file: e.fileName, key: e.key, include: e.include === true,
           manual: manual,
-          details: { title: 'Nota não reconhecida — ' + e.baseId, kind: 'erro', rows: [{ papel: e.include === true ? 'Incluída manualmente' : 'Não incluída', id: e.baseId, file: e.fileName, motivo: errReason }] },
+          details: { title: 'Nota não reconhecida — ' + e.baseId, kind: 'erro', rows: [{ papel: e.include === true ? 'Incluída manualmente' : 'Não incluída', id: e.baseId, file: e.fileName, fileObj: e.file, pages: e.res && e.res.pages || 1, motivo: errReason }] },
           text: e.include === true
             ? 'Arquivo incluído manualmente, mas os dados precisam ser conferidos: ' + errReason + '.'
             : 'Nota não reconhecida e NÃO incluída no demonstrativo: ' + errReason + '.'
@@ -279,7 +298,7 @@
     if (daces.length) {
       alerts.push({
         type: 'dace', id: daces.length + (daces.length === 1 ? ' declaração' : ' declarações'),
-        details: { kind: 'dace', title: 'DACE resumida — declaração auxiliar de conteúdo', rows: daces.map(function (e) { return { papel: 'Não entra', id: e.baseId, file: e.fileName, titulo: e.res.docTitle || '' }; }) },
+        details: { kind: 'dace', title: 'DACE resumida — declaração auxiliar de conteúdo', rows: daces.map(function (e) { return { papel: 'Não entra', id: e.baseId, file: e.fileName, fileObj: e.file, pages: e.res.pages || 1, titulo: e.res.docTitle || '' }; }) },
         text: 'Declaração de conteúdo — "DACE RESUMIDA - DECLARAÇÃO AUXILIAR DE CONTEÚDO" ou "DECLARAÇÃO" (documento de transporte, sem valor): de fato NÃO entram no demonstrativo, nem nos ZIPs/PDFs agrupados. IDs: ' + daces.map(function (e) { return e.baseId; }).join(', ') + '.'
       });
     }
@@ -304,8 +323,10 @@
           type: 'repetida', id: e.baseId, file: e.fileName,
           details: { kind: 'repetida', title: 'Nota repetida — ' + e.baseId, rows: [detRow(seenChave[k], 'Mantida no demonstrativo', seenChave[k].baseId), detRow(e, 'Ignorada (é a mesma nota)', e.baseId)] },
           text: (seenChave[k].baseId === e.baseId && mesmaNota(seenChave[k], e)
-            ? 'Mesmo ID e mesmas informações de nota (NF ' + e.res.nf + ', mesma chave de acesso) nos arquivos "' + seenChave[k].fileName + '" e "' + e.fileName + '". Foi mantida só uma no demonstrativo (não renomeei para -1/-2 porque é a mesma nota). Confira se não era para ser outra nota.'
-            : 'A NF ' + e.res.nf + ' já foi adicionada com o ID ' + seenChave[k].baseId + ' (mesma chave de acesso). Esta repetição foi ignorada para não duplicar o valor.')
+            ? 'Mesmo ID e mesmas informações de nota (NF ' + e.res.nf + ', mesma chave de acesso) nos arquivos "' + seenChave[k].fileName + '" e "' + e.fileName + '". FOLHA 2/2 NESSE ID = 2 PDFs DE 1 SÓ ID. Foi mantida só uma no demonstrativo (não renomeei para -1/-2 porque é a mesma nota). Confira se não era para ser outra nota.'
+            : (seenChave[k].baseId === e.baseId
+              ? 'MESMA NF-E NO MESMO ID, mas com detalhe diferente entre os PDFs "' + seenChave[k].fileName + '" e "' + e.fileName + '". FOLHA 2/2 NESSE ID = 2 PDFs DE 1 SÓ ID. A segunda foi deixada fora do demonstrativo para conferência.'
+              : 'A NF ' + e.res.nf + ' já foi adicionada com o ID ' + seenChave[k].baseId + ' (mesma chave de acesso). Esta repetição foi ignorada para não duplicar o valor.'))
         });
       } else { seenChave[k] = e; e.part = e.part || 0; unique.push(e); }
     });
@@ -833,23 +854,30 @@
   /* ---------------- VER DETALHES (revisão agrupada) ---------------- */
   var modalEl = null;
   function closeDetails() { if (modalEl) modalEl.classList.add('hidden'); }
+  function sourcePdfButton(r, idx) {
+    return r && r.fileObj ? '<button type="button" class="demo-open-pdf" data-demo-open-pdf="1" data-demo-pdf-index="' + Number(idx || 0) + '">📄 ABRIR PDF EM NOVA GUIA</button>' : '';
+  }
+  function pageInfo(r) {
+    return r && r.pages > 1 ? ' <span class="demo-page-count">' + esc(r.pages + ' páginas no PDF') + '</span>' : '';
+  }
+
   function detailsHtml(d) {
     var rows = d.rows || [];
     if (d.kind === 'erro') {
       var r0 = rows[0] || {};
       return '<div class="demo-rev-box demo-rev-bad"><strong>Arquivo:</strong> ' + esc(r0.file) + '<br><strong>ID:</strong> ' + esc(r0.id) + '<br><strong>Motivo:</strong> ' + esc(r0.motivo) + '</div>' +
-        '<p class="demo-modal-note">Esta nota <strong>não entrou</strong> no demonstrativo, nem nos ZIPs e PDFs agrupados. Corrija o arquivo e adicione de novo.</p>';
+        '<p class="demo-modal-note">Esta nota <strong>não entrou</strong> no demonstrativo, nem nos ZIPs e PDFs agrupados. Corrija o arquivo e adicione de novo.</p>' + sourcePdfButton(r0, 0) + pageInfo(r0);
     }
     if (d.kind === 'dace') {
       return '<div class="demo-table-wrap"><table class="demo-table"><thead><tr><th>ID</th><th>Arquivo</th><th>Título no documento</th><th>Situação</th></tr></thead><tbody>' +
-        rows.map(function (r) { return '<tr><td><strong>' + esc(r.id) + '</strong></td><td>' + esc(r.file) + '</td><td>' + esc(r.titulo) + '</td><td>' + esc(r.papel) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+        rows.map(function (r) { return '<tr><td><strong>' + esc(r.id) + '</strong></td><td>' + esc(r.file) + '</td><td>' + esc(r.titulo) + '</td><td>' + esc(r.papel) + '</td></tr>'; }).join('') + '</tbody></table></div>' + sourcePdfButton(rows[0] || {}, 0) + pageInfo(rows[0] || {}) +
         '<div class="demo-rev-box demo-rev-ok"><strong>DACE RESUMIDA - DECLARAÇÃO AUXILIAR DE CONTEÚDO</strong> é só o documento de transporte do pacote: não tem valor de nota fiscal. Por isso de fato <strong>não entram</strong> no demonstrativo.</div>';
     }
     if (d.kind === 'revisar') {
       var rv = rows[0] || {};
       return '<div class="demo-table-wrap"><table class="demo-table"><thead><tr><th>Situação</th><th>ID</th><th>Arquivo</th><th>NF</th><th>Descrição lida</th><th>Valor lido</th></tr></thead><tbody><tr><td>' + esc(rv.papel) + '</td><td><strong>' + esc(rv.id) + '</strong></td><td>' + esc(rv.file) + '</td><td>' + esc(formatNF(rv.nf)) + '</td><td class="demo-left">' + (esc(rv.item) || '—') + '</td><td>' + (esc(formatBRL(rv.valor)) || '—') + '</td></tr></tbody></table></div>' +
         '<div class="demo-rev-box demo-rev-bad"><strong>Por que está em revisão:</strong> ' + esc(rv.motivo) + '</div>' +
-        '<p class="demo-modal-note">Ela é uma NF-e válida (a chave de acesso foi lida), mas o layout é diferente dos conhecidos. Por padrão ela fica <strong>incluída</strong>; na lista de observações você pode escolher <strong>Não incluir</strong> ou completar descrição/valor.</p>';
+        '<p class="demo-modal-note">Ela é uma NF-e válida (a chave de acesso foi lida), mas o layout é diferente dos conhecidos. Por padrão ela fica <strong>incluída</strong>; na lista de observações você pode escolher <strong>Não incluir</strong> ou completar descrição/valor.</p>' + sourcePdfButton(rv, 0) + pageInfo(rv);
     }
     var fields = [['nf', 'NF'], ['chave', 'chave de acesso'], ['item', 'descrição'], ['valor', 'valor']];
     var key = function (f, r) { return f === 'item' ? norm(r.item) : f === 'valor' ? String(cents(r.valor)) : String(r[f]); };
@@ -873,7 +901,7 @@
     } else {
       rev = '<div class="demo-rev-box demo-rev-bad"><strong>⚠ É a mesma nota</strong> (mesma chave de acesso' + (diffNames.length ? '' : ', mesmo ID e mesmas informações') + '). Só uma fica no demonstrativo e em <em>BAIXAR NOTAS</em> / <em>AGRUPAR NOTAS</em>. Para levar as duas, use os botões <strong>COM DUPLICADAS</strong>.</div>';
     }
-    return html + rev + '<p class="demo-modal-note">Células em amarelo = informação diferente entre as notas.</p>';
+    return html + rev + rows.map(function (r, i) { return sourcePdfButton(r, i) + pageInfo(r); }).join('') + '<p class="demo-modal-note">Células em amarelo = informação diferente entre as notas.</p>';
   }
   function openDetails(d) {
     if (!modalEl) {
@@ -881,11 +909,11 @@
       modalEl.className = 'demo-modal hidden';
       modalEl.innerHTML = '<div class="demo-modal-box" role="dialog" aria-modal="true"><div class="demo-modal-head"><h4 id="demo-modal-title"></h4><button type="button" class="demo-modal-x" aria-label="Fechar">✕</button></div><div id="demo-modal-body" class="demo-modal-body"></div><div class="demo-modal-foot"><button type="button" class="editor-btn demo-modal-close">Fechar</button></div></div>';
       document.body.appendChild(modalEl);
-      modalEl.addEventListener('click', function (e) { if (e.target === modalEl || e.target.closest('.demo-modal-x, .demo-modal-close')) closeDetails(); });
+      modalEl.addEventListener('click', function (e) { var pdfBtn=e.target.closest('.demo-open-pdf'); if(pdfBtn){var rs=(modalEl.__details&&modalEl.__details.rows)||[], r=rs[Number(pdfBtn.dataset.demoPdfIndex||0)]||rs[0]; if(r&&r.fileObj){var u=URL.createObjectURL(r.fileObj), w=window.open(u,'_blank'); if(!w) alert('O navegador bloqueou a nova guia. Permita pop-ups para abrir o PDF.'); setTimeout(function(){URL.revokeObjectURL(u);},60000);} return;} if (e.target === modalEl || e.target.closest('.demo-modal-x, .demo-modal-close')) closeDetails(); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDetails(); });
     }
     document.getElementById('demo-modal-title').textContent = d.title || 'Detalhes';
-    document.getElementById('demo-modal-body').innerHTML = detailsHtml(d);
+    modalEl.__details=d; document.getElementById('demo-modal-body').innerHTML = detailsHtml(d);
     modalEl.classList.remove('hidden');
   }
 

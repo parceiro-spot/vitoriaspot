@@ -18,6 +18,12 @@ Abra `index.html` diretamente ou publique os três arquivos juntos. O armazename
 - Cidade/UF, CEP, causa e qualquer outro campo podem ser corrigidos manualmente nos campos editáveis antes de clicar em **Gerar aviso**.
 - O texto final também é editável e pode ser copiado pelo botão **Copiar aviso**.
 
+## SM Monitoramento
+- O menu principal possui o acesso **SM MONITORAMENTO**.
+- Programações da mesma rota, data e base são mantidas como registros separados quando o turno é diferente: **MANHÃ**, **TARDE** ou **NOITE**. Assim, a programação da manhã não é sobrescrita pela da tarde.
+- O turno aparece no card da rota, no review/histórico da data, no checklist e no portfólio exportado. Cada turno tem o botão **EDITAR TURNO**; ele abre a programação completa já preenchida com base, motoristas, placas, horários, status e observação, sem misturar manhã e tarde. Também é possível excluir somente um turno pela lixeira do próprio bloco/review; a programação da outra faixa de horário permanece salva. A busca de motoristas no modal filtra imediatamente enquanto o nome, placa ou base é digitado. A data selecionada funciona como histórico: use os botões de navegação ou o campo de data para consultar programações anteriores.
+- O portfólio pode ser baixado em **PDF** e também como **foto PNG** do painel da data selecionada.
+
 ## Sinistro > DEMONSTRATIVO
 - Arraste várias notas fiscais (DANFE em PDF) de uma vez. O **nome do arquivo é o ID** (ex.: `48054508351_17.pdf`).
 - O demonstrativo é montado automaticamente no mesmo formato da planilha modelo (SHP_SHIPMENT_ID, TMS_DATA_FISCAL_NFE, NF, ITEM, QUANTIDADE ITEM, VALOR, STATUS). O valor é sempre o **VALOR TOTAL DA NOTA**.
@@ -86,3 +92,8 @@ Abra `index.html` diretamente ou publique os três arquivos juntos. O armazename
 - Faixa azul com os números principais e o mascote Parceiro Spot (`mascote.js`).
 - Seções numeradas: Dados pessoais · Ficha Rota/Motorista · Ficha Sinistro · Documentos e seguro (✓/✕) · Acesso aos documentos (links). Campos vazios e ajudante (quando não há) não aparecem.
 - Ilustrações em `vehicle-art.js`. Para usar fotos reais, basta substituir a função `SpotVehicleArt`.
+
+
+O horário também pode ser definido individualmente por motorista dentro do mesmo turno: por exemplo, um motorista às 05:00 e outro às 07:00. O review, card, checklist e PDF exibem o horário individual; programações antigas continuam usando o horário geral como fallback.
+
+- No Demonstrativo de Prejuízo, o botão **VER DETALHES** das observações abre o PDF original em uma nova guia; PDFs da mesma NF-e/ID são sinalizados quando houver agrupamento ou detalhe diferente, e o novo layout com `CÓD:`, descrição, `Fragrancia:` e `NCM:` é reconhecido.

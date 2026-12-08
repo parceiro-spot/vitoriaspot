@@ -169,7 +169,6 @@ function showTab(tabId, btn) {
 
 function toggleMenu() {
   // Som de clique removido
-  if (window.ArcadeGames) window.ArcadeGames.pause();
   const menu = document.getElementById('menu-overlay');
   if (menu) {
     const isHidden = menu.classList.contains('hidden');
@@ -180,8 +179,7 @@ function toggleMenu() {
       menu.classList.add('hidden');
       const activeSection = document.querySelector('.section:not(.hidden)');
       if (!activeSection) {
-        if (window.ArcadeGames) window.ArcadeGames.resume();
-        else Game.resume();
+        Game.resume();
       }
     }
   }
@@ -195,7 +193,6 @@ function closeMenu(event) {
 
 function goToMain() {
   // Som de clique removido
-  if (window.ArcadeGames) window.ArcadeGames.resume();
   hideAllSections();
   document.getElementById('menu-overlay').classList.add('hidden');
   Game.resume();
@@ -203,7 +200,6 @@ function goToMain() {
 
 function goToMenu() {
   // Som de clique removido
-  if (window.ArcadeGames) window.ArcadeGames.pause();
   hideAllSections();
   document.getElementById('menu-overlay').classList.remove('hidden');
   Game.pause();
@@ -211,7 +207,6 @@ function goToMenu() {
 
 function openSection(sectionId) {
   // Som de clique removido
-  if (window.ArcadeGames) window.ArcadeGames.pause();
   Game.pause();
   
   hideAllSections();
@@ -623,12 +618,11 @@ function restartGame() {
 // ===== NAVEGAÇÃO ROBUSTA =====
 // Mantém as seções acessíveis mesmo quando o arquivo é aberto localmente ou após F5.
 (function hardenNavigation(){
-  const validSections=new Set(['pacotes','profarma','sinistro','info','pnr','reunioes','anotacoes']);
+  const validSections=new Set(['pacotes','profarma','sinistro','info','pnr','reunioes']);
   const originalOpenSection=window.openSection;
   window.openSection=function(sectionId){
     const id=String(sectionId||'');
     if(!validSections.has(id))return;
-    if(window.ArcadeGames)window.ArcadeGames.pause();
     if(typeof Game!=='undefined'&&Game&&typeof Game.pause==='function')Game.pause();
     document.querySelectorAll('.section').forEach(section=>section.classList.add('hidden'));
     const menu=document.getElementById('menu-overlay'); if(menu)menu.classList.add('hidden');
