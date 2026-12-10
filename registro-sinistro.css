@@ -24,3 +24,15 @@
 .registro-month-folder-body{padding:3px 4px 6px}
 .registro-month-folder-body[hidden]{display:none}
 .registro-month-folder .registro-region{margin-top:4px}
+
+.doc-file-name{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.file-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;background:rgba(139,197,63,.12);border:1px solid rgba(139,197,63,.35);border-radius:999px;padding:3px 6px 3px 10px;font-size:12px}
+.file-chip-name{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-chip select{font-size:11px;max-width:150px;border-radius:8px;padding:2px 4px}
+.file-chip button{border:0;background:transparent;color:#c0392b;font-size:16px;line-height:1;cursor:pointer;padding:0 4px}
+.portfolio-format-overlay{position:fixed;inset:0;z-index:100000;background:rgba(5,10,20,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.portfolio-format-box{background:#fff;color:#14213d;border-radius:16px;padding:22px;width:min(340px,100%);display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.portfolio-format-box h3{margin:0 0 4px;font-size:17px}
+.portfolio-format-box button{border:0;border-radius:10px;padding:12px 14px;font:700 14px Arial;background:#5f9f1d;color:#fff;cursor:pointer}
+.portfolio-format-box button.cancel{background:#e5e9e3;color:#3c4a39}
+.portfolio-format-box button:disabled{opacity:.6;cursor:wait}
