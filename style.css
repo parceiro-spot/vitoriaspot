@@ -644,6 +644,9 @@ body {
 .demo-table th,.demo-table td{border:1px solid #d1d5db;padding:6px 8px;text-align:center;white-space:nowrap}
 .demo-table th{background:#f1f5f9;font-size:10.5px}
 .demo-table td.demo-left{text-align:left;white-space:nowrap;max-width:380px;overflow:hidden;text-overflow:ellipsis}
+.demo-table td.demo-item-edit{min-width:260px;max-width:420px;padding:3px 5px}
+.demo-table td.demo-item-edit input{display:block;width:100%;min-width:240px;border:1px solid transparent;border-radius:5px;background:transparent;padding:5px 6px;font:inherit;color:inherit;text-align:left}
+.demo-table td.demo-item-edit input:hover,.demo-table td.demo-item-edit input:focus{border-color:#94a3b8;background:#fff;outline:2px solid #bfdbfe;outline-offset:-1px}
 .demo-table td.demo-mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px}
 .demo-table tr.demo-row-renamed td{background:#eff6ff}.demo-table tr.demo-row-warn td{background:#fffbeb}
 .demo-table td.demo-empty{padding:18px;color:#6b7280}

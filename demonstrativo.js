@@ -376,10 +376,13 @@
           changes.push(id + ' (NF ' + String(e.res.nf) + ')');
         }
         ids.push(id);
+        var itemFinal = e.override && e.override.item != null
+          ? cleanDescription(e.override.item)
+          : e.res.item;
         rows.push({
           key: e.key, id: id, baseId: base, renamed: isRen,
-          chave: formatChave(e.res.chave), nf: e.res.nf, item: e.res.item,
-          qtd: e.res.qtd, valor: e.res.valor, status: 'SINISTRADA', warnings: e.res.warnings.slice(), incomplete: !e.res.item || e.res.valor == null
+          chave: formatChave(e.res.chave), nf: e.res.nf, item: itemFinal,
+          qtd: e.res.qtd, valor: e.res.valor, status: 'SINISTRADA', warnings: e.res.warnings.slice(), incomplete: !itemFinal || e.res.valor == null
         });
         e.res.warnings.forEach(function (w) { alerts.push({ type: 'atencao', id: id, file: e.fileName, text: w.charAt(0).toUpperCase() + w.slice(1) + '.' }); });
         if (!/^\d+(?:_\d+)?(?: \(PARTE \d+\))?$/i.test(base) && idx === 0) {
@@ -708,7 +711,7 @@
     $('demo-tbody').innerHTML = a.rows.map(function (r) {
       var flag = r.incomplete ? ' demo-row-warn' : (r.renamed ? ' demo-row-renamed' : (r.warnings.length ? ' demo-row-warn' : ''));
       return '<tr class="' + flag.trim() + '"><td>' + esc(r.id) + '</td><td class="demo-mono">' + esc(r.chave) + '</td><td>' + esc(formatNF(r.nf)) +
-        '</td><td class="demo-left" title="' + esc(r.item) + '">' + (esc(r.item) || '—') + '</td><td>' + esc(Number(r.qtd).toLocaleString('pt-BR')) + '</td><td>' + (esc(formatBRL(r.valor)) || '—') + '</td><td>' + esc(r.status) +
+        '</td><td class="demo-left demo-item-edit" title="Clique para editar o item"><input type="text" data-demo-row-item="' + esc(r.key) + '" value="' + esc(r.item || '') + '" placeholder="descrição do item" aria-label="Editar item ' + esc(r.id) + '"></td><td>' + esc(Number(r.qtd).toLocaleString('pt-BR')) + '</td><td>' + (esc(formatBRL(r.valor)) || '—') + '</td><td>' + esc(r.status) +
         '</td><td><button type="button" class="demo-x" data-demo-remove="' + esc(r.key) + '" title="Remover esta nota">✕</button></td></tr>';
     }).join('') || '<tr><td colspan="8" class="demo-empty">Nenhuma nota reconhecida ainda.</td></tr>';
 
@@ -1022,6 +1025,16 @@
         en.override[t.getAttribute('data-demo-error-fill')] = t.value.trim();
         render();
       }
+    });
+    $('demo-tbody').addEventListener('change', function (e) {
+      var input = e.target.closest('[data-demo-row-item]');
+      if (!input) return;
+      var key = input.getAttribute('data-demo-row-item');
+      var en = entries.find(function (x) { return x.key === key; });
+      if (!en) return;
+      en.override = en.override || {};
+      en.override.item = cleanDescription(input.value);
+      render();
     });
     $('demo-obs').addEventListener('click', function (e) {
       var copy = e.target.closest('[data-demo-copy-errors]');
