@@ -1069,3 +1069,10 @@ body {
 
 /* acabamento arcade */
 .game-picker{position:relative}.game-picker:before{content:'ARCADE';position:absolute;left:12px;top:-9px;background:#8bc53f;color:#17301b;border-radius:5px;padding:2px 6px;font-size:8px;font-weight:900;letter-spacing:1px}.game-picker-label{font-weight:900}
+
+/* Tetris e Pac-Man: tamanho de fliperama (antes esticavam até 800px de largura) */
+#tetris-game-container,#pacman-game-container{display:flex;flex-direction:column}
+#tetris-game-container{max-width:280px}
+#pacman-game-container{max-width:560px;background:#02030c}
+#tetris-game-container .arcade-hud,#pacman-game-container .arcade-hud{position:static;order:-1;padding:8px 14px;background:#0b1220}
+@media(max-width:620px){#tetris-game-container{max-width:240px}}
