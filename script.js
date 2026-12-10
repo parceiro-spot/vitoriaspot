@@ -1,3 +1,28 @@
+// Compatibilidade para navegadores que ainda não implementam CanvasRenderingContext2D.roundRect.
+// Sem este fallback, o desenho inicial do carro interrompe o script e os botões dos demais jogos
+// deixam de receber os eventos de clique.
+if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+    var rs = Array.isArray(radii) ? radii : [radii || 0];
+    var r = Number(rs[0] || 0), r2 = Number(rs[1] == null ? r : rs[1]);
+    var r3 = Number(rs[2] == null ? r : rs[2]), r4 = Number(rs[3] == null ? r2 : rs[3]);
+    r = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+    r2 = Math.min(r2, Math.abs(w) / 2, Math.abs(h) / 2);
+    r3 = Math.min(r3, Math.abs(w) / 2, Math.abs(h) / 2);
+    r4 = Math.min(r4, Math.abs(w) / 2, Math.abs(h) / 2);
+    this.moveTo(x + r, y);
+    this.lineTo(x + w - r2, y);
+    this.quadraticCurveTo(x + w, y, x + w, y + r2);
+    this.lineTo(x + w, y + h - r3);
+    this.quadraticCurveTo(x + w, y + h, x + w - r3, y + h);
+    this.lineTo(x + r4, y + h);
+    this.quadraticCurveTo(x, y + h, x, y + h - r4);
+    this.lineTo(x, y + r);
+    this.quadraticCurveTo(x, y, x + r, y);
+    return this;
+  };
+}
+
 // ==================== AUDIO ENGINE ====================
 const AudioEngine = {
   ctx: null,
