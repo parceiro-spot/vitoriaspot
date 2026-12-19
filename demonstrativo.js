@@ -379,10 +379,16 @@
         var itemFinal = e.override && e.override.item != null
           ? cleanDescription(e.override.item)
           : e.res.item;
+        var rowOv = e.override || {};
         rows.push({
-          key: e.key, id: id, baseId: base, renamed: isRen,
-          chave: formatChave(e.res.chave), nf: e.res.nf, item: itemFinal,
-          qtd: e.res.qtd, valor: e.res.valor, status: 'SINISTRADA', warnings: e.res.warnings.slice(), incomplete: !itemFinal || e.res.valor == null
+          key: e.key, id: rowOv.id != null ? String(rowOv.id).trim() : id, baseId: base, renamed: isRen,
+          chave: rowOv.chave != null ? String(rowOv.chave).replace(/\s+/g, ' ').trim() : formatChave(e.res.chave),
+          nf: rowOv.nf != null ? Number(String(rowOv.nf).replace(/\D/g, '')) || e.res.nf : e.res.nf,
+          item: itemFinal,
+          qtd: rowOv.qtd != null ? Number(String(rowOv.qtd).replace(',', '.')) || 1 : e.res.qtd,
+          valor: rowOv.valor != null ? parseMoney(rowOv.valor) : e.res.valor,
+          status: rowOv.status != null ? String(rowOv.status).trim() : 'SINISTRADA',
+          warnings: e.res.warnings.slice(), incomplete: !itemFinal || (rowOv.valor == null && e.res.valor == null)
         });
         e.res.warnings.forEach(function (w) { alerts.push({ type: 'atencao', id: id, file: e.fileName, text: w.charAt(0).toUpperCase() + w.slice(1) + '.' }); });
         if (!/^\d+(?:_\d+)?(?: \(PARTE \d+\))?$/i.test(base) && idx === 0) {
@@ -710,8 +716,8 @@
     entries.forEach(function (e) { if (e.res && e.res.ok && e.res.warnings.length) warnKeys[e.key] = true; });
     $('demo-tbody').innerHTML = a.rows.map(function (r) {
       var flag = r.incomplete ? ' demo-row-warn' : (r.renamed ? ' demo-row-renamed' : (r.warnings.length ? ' demo-row-warn' : ''));
-      return '<tr class="' + flag.trim() + '"><td>' + esc(r.id) + '</td><td class="demo-mono">' + esc(r.chave) + '</td><td>' + esc(formatNF(r.nf)) +
-        '</td><td class="demo-left demo-item-edit" title="Clique para editar o item"><input type="text" data-demo-row-item="' + esc(r.key) + '" value="' + esc(r.item || '') + '" placeholder="descrição do item" aria-label="Editar item ' + esc(r.id) + '"></td><td>' + esc(Number(r.qtd).toLocaleString('pt-BR')) + '</td><td>' + (esc(formatBRL(r.valor)) || '—') + '</td><td>' + esc(r.status) +
+      return '<tr class="' + flag.trim() + '"><td class="demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="id" data-demo-row-key="' + esc(r.key) + '">' + esc(r.id) + '</td><td class="demo-mono demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="chave" data-demo-row-key="' + esc(r.key) + '">' + esc(r.chave) + '</td><td class="demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="nf" data-demo-row-key="' + esc(r.key) + '">' + esc(formatNF(r.nf)) +
+        '</td><td class="demo-left demo-item-edit demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="item" data-demo-row-key="' + esc(r.key) + '" title="Clique em qualquer parte para editar">' + esc(r.item || '') + '</td><td class="demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="qtd" data-demo-row-key="' + esc(r.key) + '">' + esc(Number(r.qtd).toLocaleString('pt-BR')) + '</td><td class="demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="valor" data-demo-row-key="' + esc(r.key) + '">' + (esc(formatBRL(r.valor)) || '—') + '</td><td class="demo-cell-edit" contenteditable="true" spellcheck="false" data-demo-row-field="status" data-demo-row-key="' + esc(r.key) + '">' + esc(r.status) +
         '</td><td><button type="button" class="demo-x" data-demo-remove="' + esc(r.key) + '" title="Remover esta nota">✕</button></td></tr>';
     }).join('') || '<tr><td colspan="8" class="demo-empty">Nenhuma nota reconhecida ainda.</td></tr>';
 
@@ -1026,36 +1032,32 @@
         render();
       }
     });
-    function saveRowItem(input, redraw) {
-      if (!input) return;
-      var key = input.getAttribute('data-demo-row-item');
+    function saveRowCell(cell, redraw) {
+      if (!cell) return;
+      var key = cell.getAttribute('data-demo-row-key');
+      var field = cell.getAttribute('data-demo-row-field');
       var en = entries.find(function (x) { return x.key === key; });
-      if (!en) return;
+      if (!en || !field) return;
       en.override = en.override || {};
-      // Guarda exatamente a edição do usuário; a limpeza só remove quebras
-      // acidentais de linha e espaços duplicados, sem restringir o layout.
-      en.override.item = String(input.value || '').replace(/\s+/g, ' ').trim();
+      var value = String(cell.textContent || '').replace(/\s+/g, ' ').trim();
+      if (field === 'item') value = cleanDescription(value);
+      if (field === 'nf' || field === 'qtd') value = value.replace(/[^0-9.,-]/g, '');
+      if (field === 'valor') value = value.replace(/[^0-9.,-]/g, '');
+      en.override[field] = value;
       if (redraw) render();
     }
     $('demo-tbody').addEventListener('input', function (e) {
-      var input = e.target.closest('[data-demo-row-item]');
-      if (input) saveRowItem(input, false);
-    });
-    $('demo-tbody').addEventListener('change', function (e) {
-      var input = e.target.closest('[data-demo-row-item]');
-      if (input) saveRowItem(input, true);
+      var cell = e.target.closest('[data-demo-row-field]');
+      if (cell) saveRowCell(cell, false);
     });
     $('demo-tbody').addEventListener('blur', function (e) {
-      var input = e.target.closest('[data-demo-row-item]');
-      if (input) saveRowItem(input, true);
+      var cell = e.target.closest('[data-demo-row-field]');
+      if (cell) saveRowCell(cell, true);
     }, true);
-    // A linha amarela continua sendo apenas um alerta visual. Clicar na
-    // própria célula também abre o campo, em vez de exigir precisão no input.
-    $('demo-tbody').addEventListener('click', function (e) {
-      var cell = e.target.closest('td.demo-item-edit');
-      if (!cell || e.target.closest('[data-demo-row-item]')) return;
-      var input = cell.querySelector('[data-demo-row-item]');
-      if (input) { input.focus(); input.select(); }
+    $('demo-tbody').addEventListener('keydown', function (e) {
+      var cell = e.target.closest('[data-demo-row-field]');
+      if (!cell) return;
+      if (e.key === 'Enter') { e.preventDefault(); cell.blur(); }
     });
     $('demo-obs').addEventListener('click', function (e) {
       var copy = e.target.closest('[data-demo-copy-errors]');
