@@ -1026,15 +1026,36 @@
         render();
       }
     });
-    $('demo-tbody').addEventListener('change', function (e) {
-      var input = e.target.closest('[data-demo-row-item]');
+    function saveRowItem(input, redraw) {
       if (!input) return;
       var key = input.getAttribute('data-demo-row-item');
       var en = entries.find(function (x) { return x.key === key; });
       if (!en) return;
       en.override = en.override || {};
-      en.override.item = cleanDescription(input.value);
-      render();
+      // Guarda exatamente a edição do usuário; a limpeza só remove quebras
+      // acidentais de linha e espaços duplicados, sem restringir o layout.
+      en.override.item = String(input.value || '').replace(/\s+/g, ' ').trim();
+      if (redraw) render();
+    }
+    $('demo-tbody').addEventListener('input', function (e) {
+      var input = e.target.closest('[data-demo-row-item]');
+      if (input) saveRowItem(input, false);
+    });
+    $('demo-tbody').addEventListener('change', function (e) {
+      var input = e.target.closest('[data-demo-row-item]');
+      if (input) saveRowItem(input, true);
+    });
+    $('demo-tbody').addEventListener('blur', function (e) {
+      var input = e.target.closest('[data-demo-row-item]');
+      if (input) saveRowItem(input, true);
+    }, true);
+    // A linha amarela continua sendo apenas um alerta visual. Clicar na
+    // própria célula também abre o campo, em vez de exigir precisão no input.
+    $('demo-tbody').addEventListener('click', function (e) {
+      var cell = e.target.closest('td.demo-item-edit');
+      if (!cell || e.target.closest('[data-demo-row-item]')) return;
+      var input = cell.querySelector('[data-demo-row-item]');
+      if (input) { input.focus(); input.select(); }
     });
     $('demo-obs').addEventListener('click', function (e) {
       var copy = e.target.closest('[data-demo-copy-errors]');
